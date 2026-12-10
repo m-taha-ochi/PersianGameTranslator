@@ -4,10 +4,30 @@
     "displayName": "Unity",
     "minimumScore": 5,
     "signatures": [
-      { "kind": "fileNameEquals", "value": "UnityPlayer.dll", "weight": 5, "description": "UnityPlayer.dll" },
-      { "kind": "fileNameEquals", "value": "globalgamemanagers", "weight": 7, "description": "*_Data/globalgamemanagers" },
-      { "kind": "pathContains", "value": "/il2cpp_data/", "weight": 5, "description": "il2cpp_data directory" },
-      { "kind": "fileNameEquals", "value": "GameAssembly.dll", "weight": 4, "description": "GameAssembly.dll (IL2CPP)" }
+      {
+        "kind": "fileNameEquals",
+        "value": "UnityPlayer.dll",
+        "weight": 5,
+        "description": "UnityPlayer.dll"
+      },
+      {
+        "kind": "fileNameEquals",
+        "value": "globalgamemanagers",
+        "weight": 7,
+        "description": "*_Data/globalgamemanagers"
+      },
+      {
+        "kind": "pathContains",
+        "value": "/il2cpp_data/",
+        "weight": 5,
+        "description": "il2cpp_data directory"
+      },
+      {
+        "kind": "fileNameEquals",
+        "value": "GameAssembly.dll",
+        "weight": 4,
+        "description": "GameAssembly.dll (IL2CPP)"
+      }
     ]
   },
   {
@@ -15,10 +35,30 @@
     "displayName": "Unreal Engine",
     "minimumScore": 5,
     "signatures": [
-      { "kind": "pathContains", "value": "/content/paks/", "weight": 7, "description": "Content/Paks package directory" },
-      { "kind": "pathContains", "value": "/engine/binaries/", "weight": 4, "description": "Engine/Binaries directory" },
-      { "kind": "fileNameContains", "value": ".utoc", "weight": 6, "description": "IoStore .utoc container" },
-      { "kind": "fileNameContains", "value": ".ucas", "weight": 4, "description": "IoStore .ucas container" }
+      {
+        "kind": "pathContains",
+        "value": "/content/paks/",
+        "weight": 7,
+        "description": "Content/Paks package directory"
+      },
+      {
+        "kind": "pathContains",
+        "value": "/engine/binaries/",
+        "weight": 4,
+        "description": "Engine/Binaries directory"
+      },
+      {
+        "kind": "fileNameContains",
+        "value": ".utoc",
+        "weight": 6,
+        "description": "IoStore .utoc container"
+      },
+      {
+        "kind": "fileNameContains",
+        "value": ".ucas",
+        "weight": 4,
+        "description": "IoStore .ucas container"
+      }
     ]
   },
   {
@@ -26,10 +66,30 @@
     "displayName": "Godot",
     "minimumScore": 5,
     "signatures": [
-      { "kind": "fileNameEquals", "value": "project.godot", "weight": 8, "description": "project.godot" },
-      { "kind": "fileNameContains", "value": ".pck", "weight": 3, "description": "Godot PCK package" },
-      { "kind": "fileNameContains", "value": "godot.windows.", "weight": 6, "description": "Godot Windows runtime" },
-      { "kind": "pathContains", "value": "/.godot/", "weight": 3, "description": ".godot project metadata" }
+      {
+        "kind": "fileNameEquals",
+        "value": "project.godot",
+        "weight": 8,
+        "description": "project.godot"
+      },
+      {
+        "kind": "fileNameContains",
+        "value": ".pck",
+        "weight": 3,
+        "description": "Godot PCK package"
+      },
+      {
+        "kind": "fileNameContains",
+        "value": "godot.windows.",
+        "weight": 6,
+        "description": "Godot Windows runtime"
+      },
+      {
+        "kind": "pathContains",
+        "value": "/.godot/",
+        "weight": 3,
+        "description": ".godot project metadata"
+      }
     ]
   },
   {
@@ -37,7 +97,12 @@
     "displayName": "GameMaker",
     "minimumScore": 5,
     "signatures": [
-      { "kind": "fileNameEquals", "value": "data.win", "weight": 8, "description": "data.win game data" }
+      {
+        "kind": "fileNameEquals",
+        "value": "data.win",
+        "weight": 8,
+        "description": "data.win game data"
+      }
     ]
   },
   {
@@ -45,9 +110,24 @@
     "displayName": "RPG Maker",
     "minimumScore": 5,
     "signatures": [
-      { "kind": "pathContains", "value": "/www/data/", "weight": 6, "description": "www/data database directory" },
-      { "kind": "fileNameEquals", "value": "rpg_core.js", "weight": 5, "description": "RPG Maker MV runtime" },
-      { "kind": "fileNameEquals", "value": "rmmz_core.js", "weight": 5, "description": "RPG Maker MZ runtime" }
+      {
+        "kind": "pathContains",
+        "value": "/www/data/",
+        "weight": 6,
+        "description": "www/data database directory"
+      },
+      {
+        "kind": "fileNameEquals",
+        "value": "rpg_core.js",
+        "weight": 5,
+        "description": "RPG Maker MV runtime"
+      },
+      {
+        "kind": "fileNameEquals",
+        "value": "rmmz_core.js",
+        "weight": 5,
+        "description": "RPG Maker MZ runtime"
+      }
     ]
   },
   {
@@ -55,9 +135,124 @@
     "displayName": "Ren'Py",
     "minimumScore": 5,
     "signatures": [
-      { "kind": "fileNameEquals", "value": "renpy.exe", "weight": 8, "description": "renpy.exe runtime" },
-      { "kind": "pathContains", "value": "/renpy/", "weight": 5, "description": "Ren'Py runtime directory" },
-      { "kind": "fileNameEquals", "value": "script.rpa", "weight": 3, "description": "script.rpa archive" }
+      {
+        "kind": "fileNameEquals",
+        "value": "renpy.exe",
+        "weight": 8,
+        "description": "renpy.exe runtime"
+      },
+      {
+        "kind": "pathContains",
+        "value": "/renpy/",
+        "weight": 5,
+        "description": "Ren'Py runtime directory"
+      },
+      {
+        "kind": "fileNameEquals",
+        "value": "script.rpa",
+        "weight": 3,
+        "description": "script.rpa archive"
+      }
+    ]
+  },
+  {
+    "engine": "CryEngine",
+    "displayName": "CryEngine",
+    "minimumScore": 5,
+    "signatures": [
+      {
+        "kind": "fileNameEquals",
+        "value": "CrySystem.dll",
+        "weight": 7,
+        "description": "CrySystem.dll runtime"
+      },
+      {
+        "kind": "fileNameEquals",
+        "value": "game.cryproject",
+        "weight": 8,
+        "description": "CryEngine project manifest"
+      },
+      {
+        "kind": "fileNameEquals",
+        "value": "CryRenderD3D11.dll",
+        "weight": 4,
+        "description": "CryEngine renderer"
+      }
+    ]
+  },
+  {
+    "engine": "CocosCreator",
+    "displayName": "Cocos Creator",
+    "minimumScore": 5,
+    "signatures": [
+      {
+        "kind": "fileNameEquals",
+        "value": "settings.js",
+        "weight": 4,
+        "description": "Cocos Creator settings"
+      },
+      {
+        "kind": "pathContains",
+        "value": "/assets/main/",
+        "weight": 4,
+        "description": "Cocos Creator asset layout"
+      },
+      {
+        "kind": "fileNameEquals",
+        "value": "cocos2d-js-min.js",
+        "weight": 7,
+        "description": "Cocos2d JavaScript runtime"
+      }
+    ]
+  },
+  {
+    "engine": "Defold",
+    "displayName": "Defold",
+    "minimumScore": 5,
+    "signatures": [
+      {
+        "kind": "fileNameEquals",
+        "value": "game.project",
+        "weight": 8,
+        "description": "Defold project manifest"
+      },
+      {
+        "kind": "fileNameEquals",
+        "value": "dmengine.dll",
+        "weight": 7,
+        "description": "Defold Windows runtime"
+      },
+      {
+        "kind": "fileNameEquals",
+        "value": "game.arcd",
+        "weight": 5,
+        "description": "Defold archive data"
+      }
+    ]
+  },
+  {
+    "engine": "Construct3",
+    "displayName": "Construct 3",
+    "minimumScore": 5,
+    "signatures": [
+      {
+        "kind": "fileNameEquals",
+        "value": "c3runtime.js",
+        "weight": 7,
+        "description": "Construct 3 runtime"
+      },
+      {
+        "kind": "fileNameEquals",
+        "value": "data.json",
+        "weight": 4,
+        "description": "Construct project data"
+      },
+      {
+        "kind": "fileNameEquals",
+        "value": "offlineClient.js",
+        "weight": 4,
+        "description": "Construct offline runtime"
+      }
     ]
   }
 ]
