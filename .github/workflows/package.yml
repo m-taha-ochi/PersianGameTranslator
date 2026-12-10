@@ -3,8 +3,6 @@ name: Package Windows app
 on:
   push:
     branches: [main, v1.0-final-build]
-  pull_request:
-    branches: [main, v1.0-final-build]
   workflow_dispatch:
 
 permissions:
