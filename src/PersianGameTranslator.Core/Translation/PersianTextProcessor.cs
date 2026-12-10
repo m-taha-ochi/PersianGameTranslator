@@ -29,7 +29,7 @@ public static class PersianTextProcessor
         var tokens = new List<string>();
         var protectedText = Protected.Replace(input, match =>
         {
-            var marker = $"\uE000PGT{tokens.Count:D5}\uE001";
+            var marker = TokenMarker(tokens.Count);
             tokens.Add(match.Value);
             return marker;
         });
@@ -65,7 +65,7 @@ public static class PersianTextProcessor
         }
 
         for (var i = 0; i < tokens.Count; i++)
-            text = text.Replace($"\uE000PGT{i:D5}\uE001", tokens[i], StringComparison.Ordinal);
+            text = text.Replace(TokenMarker(i), tokens[i], StringComparison.Ordinal);
 
         return new PersianTextReport(text, issues);
     }
@@ -80,7 +80,7 @@ public static class PersianTextProcessor
             suffix = (char)('A' + value % 26) + suffix;
             value = value / 26 - 1;
         } while (value >= 0);
-        return $"\\uE000PGT{suffix}\\uE001";
+        return $"\uE000PGT{suffix}\uE001";
     }
 
     private static string ReplaceAndCount(string input, string pattern, string replacement,
