@@ -87,8 +87,15 @@ public sealed class UnrealIoStoreRebuilder
         }
     }
 
-    private static string NormalizeVirtualPath(string path) =>
-        path.Replace('\\', '/').TrimStart('/').Replace("../../../", string.Empty, StringComparison.Ordinal);
+    private static string NormalizeVirtualPath(string path)
+    {
+        var normalized = path.Replace('\\', '/').TrimStart('/');
+        if (normalized.StartsWith("../../../", StringComparison.Ordinal)) normalized = normalized[9..];
+        var segments = normalized.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (segments.Length == 0 || segments.Any(part => part is "." or ".." || part.Contains(':')))
+            throw new InvalidDataException("Unsafe virtual path in IoStore manifest or patch staging folder: " + path);
+        return string.Join('/', segments);
+    }
 
     private static async Task RunAsync(string executable, IEnumerable<string> arguments, CancellationToken token)
     {
