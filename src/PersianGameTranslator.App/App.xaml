@@ -19,7 +19,7 @@
             <Setter Property="Background" Value="{StaticResource AccentBrush}" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Padding" Value="18,10" />
-            <Setter Property="FontFamily" Value="Vazirmatn, Segoe UI" />
+            <Setter Property="FontFamily" Value="./Assets/#Vazirmatn" />
             <Setter Property="FontSize" Value="14" />
             <Setter Property="Cursor" Value="Hand" />
         </Style>
