@@ -160,10 +160,10 @@ public sealed class UnrealLocresBinaryRewriter
         var b = new StringBuilder(value.Length);
         for (var i = 0; i < value.Length; i++)
         {
-            if (value[i] == '\\\\' && i + 1 < value.Length)
+            if (value[i] == '\\' && i + 1 < value.Length)
             {
                 var next = value[++i];
-                b.Append(next switch { 't' => '\t', 'r' => '\r', 'n' => '\n', '\\\\' => '\\\\', _ => next });
+                b.Append(next switch { 't' => '\t', 'r' => '\r', 'n' => '\n', '\\' => '\\', _ => next });
             }
             else b.Append(value[i]);
         }
