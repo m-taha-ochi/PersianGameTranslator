@@ -94,11 +94,14 @@
             <Grid Grid.Column="1" Margin="24,20,10,16">
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="245"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                 <Grid Grid.Row="0" Margin="0,4,0,24">
-                    <StackPanel>
-                        <TextBlock Text="سلام! آماده فارسی‌سازی بازی‌هات هستی؟" FontSize="27" FontWeight="Bold"/>
-                        <TextBlock Text="با ما، بازی‌های مورد علاقه‌ات را به زبان فارسی تجربه کن." Foreground="{StaticResource Muted}" FontSize="14" Margin="0,8,0,0"/>
-                    </StackPanel>
-                </Grid>
+ <Grid.ColumnDefinitions><ColumnDefinition Width="1.2*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+ <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+  <Viewbox Width="78" Height="72" Margin="0,0,13,0"><Canvas Width="160" Height="115"><Ellipse Canvas.Left="17" Canvas.Top="8" Width="126" Height="90" Stroke="#FF854BFF" StrokeThickness="5"/><Path Fill="#FFB5D9FF" Data="M47,26 L26,34 16,68 Q13,83 27,86 L48,72 112,72 133,86 Q147,83 144,68 L134,34 113,26 94,40 66,40 Z"/><Path Stroke="#FF4B38B7" StrokeThickness="6" Data="M49,46 L49,66 M39,56 L59,56"/><Ellipse Canvas.Left="98" Canvas.Top="43" Width="8" Height="8" Fill="#FF36C6FF"/><Ellipse Canvas.Left="112" Canvas.Top="55" Width="8" Height="8" Fill="#FF36C6FF"/></Canvas></Viewbox>
+  <Border Width="2" Height="72" Background="#FF9B4DFF" Margin="0,0,14,0"/>
+  <StackPanel VerticalAlignment="Center"><TextBlock FontSize="27" FontWeight="Bold"><Run Text="PersianGame"/><Run Text="Translator" Foreground="#FF9B70FF"/></TextBlock><TextBlock Text="ترجمه حرفه‌ای بازی‌ها به زبان فارسی" FontSize="17" Foreground="#FFAAB5D4" Margin="0,4,0,0"/></StackPanel>
+ </StackPanel>
+ <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right"><TextBlock Text="سلام! آماده فارسی‌سازی بازی‌هات هستی؟" FontSize="22" FontWeight="Bold"/><TextBlock Text="با چند کلیک، بازی مورد علاقه‌ات را به زبان فارسی تجربه کن." Foreground="{StaticResource Muted}" FontSize="14" Margin="0,8,0,0"/></StackPanel>
+</Grid>
                 <Border Grid.Row="1" CornerRadius="20" BorderBrush="#FF5265D4" BorderThickness="1" ClipToBounds="True">
                     <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FF103F7B" Offset="0"/><GradientStop Color="#FF263FC1" Offset=".55"/><GradientStop Color="#FF7028B5" Offset="1"/></LinearGradientBrush></Border.Background>
                     <Grid Margin="28">
