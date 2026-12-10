@@ -23,6 +23,13 @@ public sealed class PersianLocalizationTests
     }
 
     [Fact]
+    public void Normalizer_DoesNotChangeNumbersInsideUrls()
+    {
+        var result = PersianTextProcessor.Normalize("برو به https://example.com/level12", convertDigits: true);
+        Assert.Contains("https://example.com/level12", result.Text);
+    }
+
+    [Fact]
     public void Normalizer_CanConvertDigits()
     {
         var result = PersianTextProcessor.Normalize("مرحله 12", convertDigits: true);
