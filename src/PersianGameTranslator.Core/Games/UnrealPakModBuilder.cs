@@ -41,9 +41,9 @@ public sealed class UnrealPakModBuilder
             if (!ReadValue(verifyInfo, "version").Equals(version, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("Built PAK version does not match the source PAK version.");
             var listing = await RunAsync(repakExecutable, new[] { "list", "-s", "", fullOutput }, cancellationToken);
-            var expected = files.Select(f => Path.GetRelativePath(patchRoot, f).Replace('\\\\', '/')).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            var listed = listing.Split(new[] { '\\r', '\\n' }, StringSplitOptions.RemoveEmptyEntries)
-                .Select(s => s.Trim().Replace('\\\\', '/')).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var expected = files.Select(f => Path.GetRelativePath(patchRoot, f).Replace('\\', '/')).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var listed = listing.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(s => s.Trim().Replace('\\', '/')).ToHashSet(StringComparer.OrdinalIgnoreCase);
             if (expected.Any(path => !listed.Any(item => item.EndsWith(path, StringComparison.OrdinalIgnoreCase))))
                 throw new InvalidDataException("Built PAK verification did not find every staged file.");
             return new(fullOutput, version, mountPoint, files.Length);
@@ -61,17 +61,20 @@ public sealed class UnrealPakModBuilder
     private static bool IsSafeMountPoint(string mountPoint)
     {
         if (string.IsNullOrWhiteSpace(mountPoint) || !mountPoint.StartsWith("../../../", StringComparison.Ordinal)) return false;
-        if (mountPoint.Contains('\\\\') || mountPoint.Contains(':')) return false;
-        return !mountPoint.Split('/').Any(part => part is "." or ".." && part != "..");
+        if (mountPoint.Contains('\\') || mountPoint.Contains(':')) return false;
+        var segments = mountPoint.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (segments.Length < 3 || segments[0] != ".." || segments[1] != ".." || segments[2] != "..")
+            return false;
+        return segments.Skip(3).All(part => part is not ("." or "..") && !part.Contains(':'));
     }
 
     private static string ReadValue(string output, string key)
     {
-        foreach (var line in output.Split(new[] { '\\r', '\\n' }, StringSplitOptions.RemoveEmptyEntries))
+        foreach (var line in output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
         {
             var split = line.IndexOf(':');
             if (split > 0 && line[..split].Trim().Equals(key, StringComparison.OrdinalIgnoreCase))
-                return line[(split + 1)..].Trim().TrimEnd('/');
+                return line[(split + 1)..].Trim();
         }
         return string.Empty;
     }
