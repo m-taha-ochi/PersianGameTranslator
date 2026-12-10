@@ -1,5 +1,6 @@
 using System.Diagnostics;
-using System.Text.Json;\nusing System.Security.Cryptography;
+using System.Text.Json;
+using System.Security.Cryptography;
 
 namespace PersianGameTranslator.Core.Games;
 
