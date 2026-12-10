@@ -37,6 +37,8 @@ jobs:
           $repak = Get-ChildItem -LiteralPath $repakExtract -Filter repak.exe -File -Recurse | Select-Object -First 1
           if ($null -eq $repak) { throw 'repak.exe was not present in the verified release archive.' }
           Copy-Item -LiteralPath $repak.FullName -Destination (Join-Path $tools 'repak.exe')
+          Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/trumank/repak/v0.2.3/LICENSE-MIT' -OutFile (Join-Path $tools 'repak-LICENSE-MIT.txt')
+          Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/trumank/repak/v0.2.3/LICENSE-APACHE' -OutFile (Join-Path $tools 'repak-LICENSE-APACHE.txt')
 
           $retocSource = Join-Path $env:RUNNER_TEMP 'retoc-source'
           git clone --filter=blob:none https://github.com/trumank/retoc.git $retocSource
@@ -51,6 +53,7 @@ jobs:
           $retoc = Join-Path $retocSource 'target/release/retoc.exe'
           if (-not (Test-Path -LiteralPath $retoc)) { throw 'retoc.exe build output is missing.' }
           Copy-Item -LiteralPath $retoc -Destination (Join-Path $tools 'retoc.exe')
+          Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/trumank/retoc/885a8dae740cb1ce1e41ff2e74f67f9f0c118237/LICENSE' -OutFile (Join-Path $tools 'retoc-LICENSE.txt')
 
           & (Join-Path $tools 'repak.exe') --version
           if ($LASTEXITCODE -ne 0) { throw 'repak smoke test failed.' }
