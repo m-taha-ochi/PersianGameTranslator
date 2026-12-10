@@ -493,21 +493,35 @@ public partial class MainWindow : Window
             var outputRoot = Path.Combine(_workspaceDirectory, "TranslatedLocres");
             Directory.CreateDirectory(outputRoot);
             var totalRows = 0;
+            var binaryResources = 0;
+            var patchRoot = Path.Combine(_workspaceDirectory, "PatchFiles");
+            Directory.CreateDirectory(patchRoot);
             for (var i = 0; i < locresFiles.Length; i++)
             {
                 var input = locresFiles[i];
                 var relative = Path.GetRelativePath(_workspaceDirectory, input);
                 var output = Path.Combine(outputRoot, relative + ".translated.tsv");
+                var originalBinary = input + ".original.locres";
                 Directory.CreateDirectory(Path.GetDirectoryName(output)!);
                 var result = await new UnrealLocresTsvTranslator().TranslateAsync(
                     input, output, provider, Path.GetFileNameWithoutExtension(_selectedExecutable ?? "Game"));
                 totalRows += result.RowsTranslated;
+
+                if (!File.Exists(originalBinary))
+                    throw new FileNotFoundException("فایل LOCRES اصلی کنار TSV پیدا نشد؛ استخراج قدیمی است و باید دوباره انجام شود.", originalBinary);
+                var binaryRelative = relative.EndsWith(".tsv", StringComparison.OrdinalIgnoreCase)
+                    ? relative[..^4] : relative + ".locres";
+                var binaryOutput = Path.Combine(patchRoot, binaryRelative);
+                Directory.CreateDirectory(Path.GetDirectoryName(binaryOutput)!);
+                binaryResources += await new UnrealLocresBinaryRewriter().RewriteFromTsvAsync(
+                    originalBinary, output, binaryOutput);
+
                 TranslateProgress.Value = (i + 1) * 100d / locresFiles.Length;
                 TranslatePercentText.Text = ToPersianDigits($"{(int)TranslateProgress.Value}٪");
             }
 
             TranslationStatusText.Text =
-                $"{totalRows:N0} ردیف معنایی ترجمه شد. خروجی بازبینی در پوشه TranslatedLocres ذخیره شده است. این TSV هنوز فایل LOCRES نیست و در بازی نصب نمی‌شود؛ بازنویسی باینری و PAK/IoStore هنوز باید پیاده‌سازی و اعتبارسنجی شود.";
+                $"{totalRows:N0} رشته ترجمه و {binaryResources:N0} رشته در فایل‌های باینری LOCRES بازنویسی شد. فایل‌های باینری در PatchFiles و TSVهای بازبینی در TranslatedLocres قرار دارند. فایل‌های اصلی بازی هنوز تغییر نکرده‌اند؛ ساخت و اعتبارسنجی بستهٔ PAK/IoStore مرحلهٔ بعدی است.";
             Process.Start(new ProcessStartInfo("explorer.exe", $"\"{_workspaceDirectory}\"")
                 { UseShellExecute = true });
             ShowPanel("Install");
