@@ -12,7 +12,7 @@ permissions:
 jobs:
   package:
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
-    name: Installer + portable package (${{ matrix.rid }})
+    name: Windows installer (${{ matrix.rid }})
     runs-on: windows-latest
     timeout-minutes: 25
     strategy:
@@ -190,18 +190,12 @@ jobs:
           $setupHash = (Get-FileHash $setup -Algorithm SHA256).Hash
           "$setupHash  $setup" | Set-Content "$setup.sha256" -Encoding ASCII
 
-          $zip = "PersianGameTranslator-${{ matrix.rid }}.zip"
-          Compress-Archive -Path publish/* -DestinationPath $zip -Force
-          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
-          "$hash  $zip" | Set-Content "$zip.sha256" -Encoding ASCII
 
-      - name: Upload installer and portable package
+      - name: Upload Windows installer only
         uses: actions/upload-artifact@v4
         with:
           name: PersianGameTranslator-${{ matrix.rid }}
           path: |
-            PersianGameTranslator-${{ matrix.rid }}.zip
-            PersianGameTranslator-${{ matrix.rid }}.zip.sha256
             installer-output\PersianGameTranslator-Setup-${{ matrix.rid }}.exe
             installer-output\PersianGameTranslator-Setup-${{ matrix.rid }}.exe.sha256
           if-no-files-found: error
