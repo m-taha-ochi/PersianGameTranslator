@@ -32,6 +32,8 @@
             <WrapPanel>
                 <Button Content="بررسی کیفیت و ذخیره تأییدشده" Click="SaveTranslation_Click"
                         Margin="0,0,8,0"/>
+                <Button Content="اعمال واژه‌نامه" Click="ApplyGlossary_Click"
+                        Margin="0,0,8,0" Background="#FF356B58"/>
                 <Button Content="جست‌وجو در حافظه ترجمه" Click="FindTranslation_Click"
                         Background="#FF245B91"/>
             </WrapPanel>
