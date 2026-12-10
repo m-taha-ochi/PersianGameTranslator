@@ -12,7 +12,7 @@ permissions:
 
 # Keep only the newest package run for each branch; rapid fixes must not queue behind stale builds.
 concurrency:
-  group: pgt-package-${{ github.ref }}
+  group: pgt-package-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
