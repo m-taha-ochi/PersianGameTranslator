@@ -21,6 +21,8 @@ public partial class MainWindow : Window
     private string? _selectedExecutable;
     private string? _workspaceDirectory;
     private string? _backupDirectory;
+    private string? _generatedPakPatchPath;
+    private string? _generatedPakSourcePath;
     private static readonly HttpClient UpdateClient = new() { Timeout = TimeSpan.FromSeconds(5) };
 
     public MainWindow()
@@ -148,7 +150,7 @@ public partial class MainWindow : Window
         if (_lastScan is null || string.IsNullOrWhiteSpace(_workspaceDirectory) ||
             !Directory.Exists(_workspaceDirectory))
         {
-            MessageBox.Show("ابتدا بازی را انتخاب و فایل‌های متنی را استخراج کنید.", "نصب ترجمه",
+            MessageBox.Show("ابتدا بازی را انتخاب و فایل‌ها را استخراج کنید.", "نصب ترجمه",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -170,19 +172,27 @@ public partial class MainWindow : Window
                 changed.Add((relative, originalPath));
         }
 
-        if (changed.Count == 0)
+        var hasPakPatch = !string.IsNullOrWhiteSpace(_generatedPakPatchPath) &&
+                          !string.IsNullOrWhiteSpace(_generatedPakSourcePath) &&
+                          File.Exists(_generatedPakPatchPath) && File.Exists(_generatedPakSourcePath);
+        if (changed.Count == 0 && !hasPakPatch)
         {
-            InstallStatusText.Text = "هیچ فایل متنیِ ویرایش‌شده‌ای برای نصب پیدا نشد.";
-            MessageBox.Show("ابتدا فایل‌های متنی را در پوشه فضای کاری برنامه ویرایش و ذخیره کنید. فایل‌های Unreal PAK/IoStore در این نسخه فقط استخراج خواندنی دارند و قابل نصب مجدد نیستند.",
+            InstallStatusText.Text = "هیچ فایل تغییرکرده یا پچ PAK آماده نصب پیدا نشد.";
+            MessageBox.Show("فایل متنی را در پوشه کاری ویرایش و ذخیره کن یا ابتدا ترجمه LOCRES را آماده کن.",
                 "فایلی برای نصب وجود ندارد", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
+        var summary = $"{changed.Count:N0} فایل متنی مستقل" +
+                      (hasPakPatch ? " و یک پچ PAK آماده نصب" : string.Empty);
         var confirm = MessageBox.Show(
-            $"{changed.Count:N0} فایل متنی مستقل تغییر کرده است. قبل از نصب، از همین فایل‌ها بکاپ SHA-256 ساخته و بررسی می‌شود. ادامه می‌دهید؟",
+            $"{summary} شناسایی شد. فایل‌های متنی قبل از نصب با SHA-256 پشتیبان‌گیری می‌شوند؛ پچ PAK نیز با نام جدید و بدون جایگزینی آرشیو اصلی نصب خواهد شد. ادامه می‌دهید؟",
             "تأیید نصب امن", MessageBoxButton.YesNo, MessageBoxImage.Warning);
         if (confirm != MessageBoxResult.Yes) return;
 
+        PersianGameTranslator.Core.Backups.BackupResult? backup = null;
+        string? deployedPatch = null;
+        var written = 0;
         try
         {
             IsEnabled = false;
@@ -191,30 +201,71 @@ public partial class MainWindow : Window
             InstallPercentText.Text = "۵٪";
             InstallStatusText.Text = "در حال ساخت و اعتبارسنجی پشتیبان…";
 
-            var backupDirectory = _backupDirectory ?? Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "PersianGameTranslator", "Backups", Path.GetFileName(_lastScan.RootPath));
-            var backup = await new BackupService().CreateAsync(
-                _lastScan.RootPath, changed.Select(x => x.OriginalPath), backupDirectory);
+            if (changed.Count > 0)
+            {
+                var backupDirectory = _backupDirectory ?? Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "PersianGameTranslator", "Backups", Path.GetFileName(_lastScan.RootPath));
+                backup = await new BackupService().CreateAsync(
+                    _lastScan.RootPath, changed.Select(x => x.OriginalPath), backupDirectory);
+            }
 
             InstallProgress.Value = 45;
             InstallPercentText.Text = "۴۵٪";
-            InstallStatusText.Text = "پشتیبان تأیید شد؛ در حال نصب اتمیک فایل‌های متنی…";
+            InstallStatusText.Text = "پشتیبان تأیید شد؛ در حال نصب فایل‌های ترجمه…";
 
-            var written = await new LooseTextWriter().ApplyAsync(
-                _lastScan.RootPath, _workspaceDirectory, changed.Select(x => x.RelativePath));
+            if (changed.Count > 0)
+                written = await new LooseTextWriter().ApplyAsync(
+                    _lastScan.RootPath, _workspaceDirectory, changed.Select(x => x.RelativePath));
+
+            if (hasPakPatch)
+            {
+                InstallStatusText.Text = "در حال نصب اتمیک پچ PAK کنار آرشیو اصلی…";
+                deployedPatch = await new UnrealPakPatchInstaller().InstallAsync(
+                    _generatedPakSourcePath!, _generatedPakPatchPath!);
+            }
 
             InstallProgress.Value = 100;
             InstallPercentText.Text = "۱۰۰٪";
-            InstallStatusText.Text = $"نصب {written:N0} فایل متنی مستقل انجام شد. پشتیبان: {backup.ArchivePath}";
+            InstallStatusText.Text = $"نصب انجام شد؛ {written:N0} فایل متنی و {(deployedPatch is null ? 0 : 1)} پچ PAK. پشتیبان: {backup?.ArchivePath ?? "نیازی نبود"}";
+            _generatedPakPatchPath = null;
+            _generatedPakSourcePath = null;
             MessageBox.Show(
-                $"نصب فایل‌های ویرایش‌شده انجام شد.\n\nتعداد فایل: {written:N0}\nپشتیبان قابل بازیابی:\n{backup.ArchivePath}\n\nفایل‌های داخل PAK/IoStore در این نسخه تغییر نکردند.",
-                "نصب فایل‌های متنی", MessageBoxButton.OK, MessageBoxImage.Information);
+                $"نصب ترجمه انجام شد.\n\nفایل‌های متنی: {written:N0}\nپچ PAK نصب‌شده: {deployedPatch ?? "ندارد"}\nپشتیبان: {backup?.ArchivePath ?? "نیازی نبود"}\n\nآرشیوهای اصلی بازی جایگزین نشدند.",
+                "نصب ترجمه", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
-            InstallStatusText.Text = "نصب کامل نشد؛ عملیات متوقف شد.";
-            MessageBox.Show("نصب انجام نشد. پشتیبان پیش از نوشتن ساخته شده است.\n\n" + ex.Message,
+            var rollbackMessage = string.Empty;
+            if (deployedPatch is not null)
+            {
+                try
+                {
+                    UnrealPakPatchInstaller.Rollback(deployedPatch);
+                    rollbackMessage += "\nپچ PAK تازه نصب‌شده حذف شد.";
+                }
+                catch (Exception rollbackError)
+                {
+                    rollbackMessage += "\nحذف پچ ناموفق بود؛ فایل را دستی بررسی کن: " + rollbackError.Message;
+                }
+            }
+
+            if (backup is not null && changed.Count > 0)
+            {
+                try
+                {
+                    await new RestoreService().RestoreAsync(backup.ArchivePath, _lastScan.RootPath);
+                    rollbackMessage += "\nفایل‌های متنی از پشتیبان بازیابی شدند.";
+                }
+                catch (Exception rollbackError)
+                {
+                    rollbackMessage += "\nبازیابی خودکار فایل‌های متنی ناموفق بود؛ پشتیبان محفوظ است: " +
+                                       backup.ArchivePath + " | " + rollbackError.Message;
+                }
+            }
+
+            InstallStatusText.Text = "نصب کامل نشد؛ تلاش برای بازگردانی انجام شد.";
+            MessageBox.Show("نصب انجام نشد:\n" + ex.Message + rollbackMessage,
                 "خطای نصب امن", MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
@@ -250,6 +301,8 @@ public partial class MainWindow : Window
         _selectedExecutable = Path.GetFullPath(dialog.FileName);
         _lastScan = null;
         _workspaceDirectory = null;
+        _generatedPakPatchPath = null;
+        _generatedPakSourcePath = null;
         SelectedGameText.Text = "بازی انتخاب‌شده: " + Path.GetFileName(_selectedExecutable);
         ExtractStatusText.Text = "فایل بازی انتخاب شد. برای استخراج، دکمه زیر را بزن.";
         ExtractSummaryText.Text = "آماده شروع استخراج.";
@@ -279,6 +332,8 @@ public partial class MainWindow : Window
             ExtractPercentText.Text = "۰٪";
 
             _lastScan = await _scanner.ScanExecutableAsync(_selectedExecutable);
+            _generatedPakPatchPath = null;
+            _generatedPakSourcePath = null;
             _workspaceDirectory = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "PersianGameTranslator", "Workspace",
@@ -486,11 +541,11 @@ public partial class MainWindow : Window
             SearchOption.AllDirectories).ToArray();
         if (locresFiles.Length == 0)
         {
-            MessageBox.Show(
-                "فایل خروجی LOCRES برای ترجمه خودکار پیدا نشد. در این بازی ممکن است متن‌ها داخل منابع دیگری باشند. فایل‌های متنی مستقل را می‌توانی در پوشه کاری بررسی و ویرایش کنی.",
-                "منبع قابل ترجمه پیدا نشد", MessageBoxButton.OK, MessageBoxImage.Information);
-            try { Process.Start(new ProcessStartInfo("explorer.exe", $"\"{_workspaceDirectory}\"") { UseShellExecute = true }); }
+            TranslationStatusText.Text = "منبع LOCRES برای ترجمه خودکار پیدا نشد. فایل‌های متنی مستقل را در پوشه کاری باز کن، ترجمه کن و ذخیره کن؛ سپس نصب امن را انجام بده.";
+            InstallStatusText.Text = "ترجمه دستی فایل‌های متنی مستقل آماده بررسی است. پس از ذخیره تغییرات، دکمه نصب را بزن.";
+            try { Process.Start(new ProcessStartInfo("explorer.exe", $"\\\"{_workspaceDirectory}\\\"") { UseShellExecute = true }); }
             catch { }
+            ShowPanel("Install");
             return;
         }
 
@@ -511,7 +566,12 @@ public partial class MainWindow : Window
             for (var i = 0; i < locresFiles.Length; i++)
             {
                 var input = locresFiles[i];
-                var relative = Path.GetRelativePath(_workspaceDirectory, input);
+                var archiveRoot = Path.Combine(_workspaceDirectory, "UnrealArchives");
+                var archivePrefix = Path.TrimEndingDirectorySeparator(Path.GetFullPath(archiveRoot)) + Path.DirectorySeparatorChar;
+                var fullInput = Path.GetFullPath(input);
+                var relative = fullInput.StartsWith(archivePrefix, StringComparison.OrdinalIgnoreCase)
+                    ? Path.GetRelativePath(archiveRoot, fullInput)
+                    : Path.GetRelativePath(_workspaceDirectory, fullInput);
                 var output = Path.Combine(outputRoot, relative + ".translated.tsv");
                 var originalBinary = input + ".original.locres";
                 Directory.CreateDirectory(Path.GetDirectoryName(output)!);
@@ -533,6 +593,8 @@ public partial class MainWindow : Window
             }
 
             var buildStamp = DateTime.UtcNow.ToString("yyyyMMdd-HHmmssfff");
+            _generatedPakPatchPath = null;
+            _generatedPakSourcePath = null;
             var packageStatus = "بسته‌بندی آرشیو انجام نشد؛ فایل‌های باینری LOCRES در PatchFiles آماده‌اند.";
             if (Environment.Is64BitOperatingSystem)
             {
@@ -547,10 +609,12 @@ public partial class MainWindow : Window
                     try
                     {
                         var outputPak = Path.Combine(_workspaceDirectory,
-                            Path.GetFileNameWithoutExtension(_selectedExecutable ?? "Game") + "_Persian_" + buildStamp + "_P.pak");
+                            Path.GetFileNameWithoutExtension(sourcePak) + "_Persian_" + buildStamp + "_P.pak");
                         var built = await new UnrealPakModBuilder().BuildPatchAsync(
                             repak, sourcePak, patchRoot, outputPak);
-                        packageStatus = $"پچ PAK ساخته و بررسی شد: {built.OutputPak} ({built.FilesPacked} فایل، {built.PakVersion}).";
+                        _generatedPakPatchPath = built.OutputPak;
+                        _generatedPakSourcePath = sourcePak;
+                        packageStatus = $"پچ PAK ساخته و بررسی شد و برای نصب امن آماده است: {built.OutputPak} ({built.FilesPacked} فایل، {built.PakVersion}).";
                         break;
                     }
                     catch (Exception ex)
@@ -589,7 +653,10 @@ public partial class MainWindow : Window
             TranslationStatusText.Text =
                 $"{totalRows:N0} رشته ترجمه و {binaryResources:N0} رشته در فایل‌های باینری LOCRES بازنویسی شد. {packageStatus} فایل‌های اصلی بازی دست‌نخورده مانده‌اند؛ خروجی را قبل از نصب روی نسخهٔ پشتیبان آزمایش کن.";
             InstallStatusText.Text =
-                $"{binaryResources:N0} رشته LOCRES بازنویسی شد. {packageStatus} دکمه نصب این صفحه فقط فایل‌های متنی مستقل را اعمال می‌کند و پچ PAK/IoStore را جایگزین بازی نمی‌کند.";
+                $"{binaryResources:N0} رشته LOCRES بازنویسی شد. {packageStatus} " +
+                (_generatedPakPatchPath is not null
+                    ? "دکمه نصب، پچ PAK را بدون جایگزینی آرشیو اصلی کنار همان آرشیو نصب می‌کند."
+                    : "خروجی IoStore در فضای کاری باقی می‌ماند و تا زمان اعتبارسنجی با فایل واقعی بازی به‌صورت خودکار جایگزین نمی‌شود.");
             Process.Start(new ProcessStartInfo("explorer.exe", $"\"{_workspaceDirectory}\"")
                 { UseShellExecute = true });
             ShowPanel("Install");
