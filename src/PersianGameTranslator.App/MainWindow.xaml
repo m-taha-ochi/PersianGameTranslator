@@ -12,6 +12,7 @@
                 <StackPanel DockPanel.Dock="Top">
                     <TextBlock Text="🎮 PersianGameTranslator" FontSize="17" FontWeight="Bold" TextWrapping="Wrap" Margin="0,8,0,34"/>
                     <Button Content="⌂  داشبورد" HorizontalContentAlignment="Right" Margin="0,0,0,10"/>
+                    <Button Content="📦  استخراج متن PAK" HorizontalContentAlignment="Right" Background="#FF202B45" Margin="0,0,0,10" Click="ExtractPak_Click"/>
                     <Button Content="▣  بازی‌های من" HorizontalContentAlignment="Right" Background="#FF202B45" Margin="0,0,0,10"/>
                     <Button Content="文  ترجمه‌ها" HorizontalContentAlignment="Right" Background="#FF202B45" Margin="0,0,0,10"/>
                     <Button Content="💾  تهیه پشتیبان" HorizontalContentAlignment="Right" Background="#FF202B45" Margin="0,0,0,10" Click="CreateBackup_Click"/>
