@@ -14,7 +14,7 @@
                     <Button Content="⌂  داشبورد" HorizontalContentAlignment="Right" Margin="0,0,0,10"/>
                     <Button Content="📦  استخراج متن PAK" HorizontalContentAlignment="Right" Background="#FF202B45" Margin="0,0,0,10" Click="ExtractPak_Click"/>
                     <Button Content="▣  بازی‌های من" HorizontalContentAlignment="Right" Background="#FF202B45" Margin="0,0,0,10"/>
-                    <Button Content="文  ترجمه‌ها" HorizontalContentAlignment="Right" Background="#FF202B45" Margin="0,0,0,10"/>
+                    <Button Content="文  ابزار فارسی" HorizontalContentAlignment="Right" Background="#FF202B45" Margin="0,0,0,10" Click="PersianTools_Click"/>
                     <Button Content="💾  تهیه پشتیبان" HorizontalContentAlignment="Right" Background="#FF202B45" Margin="0,0,0,10" Click="CreateBackup_Click"/>
                     <Button Content="↩  بازیابی پشتیبان" HorizontalContentAlignment="Right" Background="#FF202B45" Margin="0,0,0,10" Click="RestoreBackup_Click"/>
                     <Button Content="⚙  تنظیمات" HorizontalContentAlignment="Right" Background="#FF202B45"/>
