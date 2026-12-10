@@ -10,6 +10,10 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
+    <Resource Include="Assets\\*.ttf" Condition="Exists('Assets\\Vazirmatn-Regular.ttf')" />
+    <Content Include="Assets\\OFL.txt" Condition="Exists('Assets\\OFL.txt')" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../PersianGameTranslator.Core/PersianGameTranslator.Core.csproj" />
   </ItemGroup>
 </Project>
