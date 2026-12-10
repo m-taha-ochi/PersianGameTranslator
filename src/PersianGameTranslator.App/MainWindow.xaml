@@ -22,7 +22,7 @@
             <Setter Property="BorderBrush" Value="#FF29375F"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="15,11"/>
-            <Setter Property="FontFamily" Value="Vazirmatn, Segoe UI"/>
+            <Setter Property="FontFamily" Value="./Assets/#Vazirmatn"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
