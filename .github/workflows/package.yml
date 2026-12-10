@@ -152,15 +152,18 @@ jobs:
           powershell -ExecutionPolicy Bypass -File .\restore-backup.ps1 -BackupZip "C:\path\backup.zip" -GameRoot "C:\path\to\game"
 
           CURRENT CAPABILITIES
-          - Read-only game scan and engine detection.
+          - Read-only game scan with engine detection profiles for ten engine families.
           - Finds readable loose-text candidates.
-          - Creates SHA-256 verified backups of candidate files.
-          - Restores those files from a verified backup.
+          - Unreal PAK/IoStore read-only extraction and .locres TSV export foundation.
+          - Persian typography normalization, glossary storage, and approved translation memory in the core.
+          - Creates SHA-256 verified backups and restores files from a verified backup.
           - Includes a separate PowerShell recovery script if the app itself will not start.
 
-          IMPORTANT LIMITATION
-          This preview does NOT yet perform automatic translation or unpack encrypted game archives.
-          Unreal PAK/IoStore content is detected and reported, not extracted or modified.
+          IMPORTANT LIMITATIONS
+          - Semantic source-to-Persian translation is not implemented yet; no model server or API key is required by the current core.
+          - Most native-language engine adapter sources are development prototypes and are not yet wired into the Windows UI.
+          - Format-specific write-back/repacking and complete RTL font injection are not implemented.
+          - Encrypted archives may require a legitimate game-specific key.
           Always create a backup before changing game files.
           "@ | Set-Content -Path publish/INSTALL.txt -Encoding UTF8
 
