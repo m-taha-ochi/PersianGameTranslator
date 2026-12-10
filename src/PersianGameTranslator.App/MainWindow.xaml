@@ -104,14 +104,14 @@
 </Grid>
                 <Border Grid.Row="1" CornerRadius="20" BorderBrush="#FF5265D4" BorderThickness="1" ClipToBounds="True">
                     <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FF103F7B" Offset="0"/><GradientStop Color="#FF263FC1" Offset=".55"/><GradientStop Color="#FF7028B5" Offset="1"/></LinearGradientBrush></Border.Background>
-                    <Grid Margin="25,16,24,16">
+                    <Grid Margin="25,16,24,16" FlowDirection="LeftToRight">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="43*"/><ColumnDefinition Width="57*"/></Grid.ColumnDefinitions>
-                        <StackPanel VerticalAlignment="Center">
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right" FlowDirection="RightToLeft">
                             <TextBlock Text="شروع به پروژه جدید" FontSize="26" FontWeight="Bold"/>
                             <TextBlock Text="با انتخاب بازی یا پوشه، فرآیند ترجمه را آغاز کنید." Foreground="#FFE2E9FF" Margin="0,8,0,22" HorizontalAlignment="Right"/>
                             <Button Content="انتخاب فایل EXE یا پوشه   ▣   ❯" HorizontalAlignment="Right" Background="{StaticResource Accent}" Padding="24,13" FontWeight="Bold" Click="SelectGameFolder_Click"/>
                         </StackPanel>
-                        <Canvas Grid.Column="0" Width="420" Height="245" HorizontalAlignment="Center" VerticalAlignment="Center" ClipToBounds="True">
+                        <Canvas Grid.Column="0" Width="420" Height="245" HorizontalAlignment="Center" VerticalAlignment="Center" ClipToBounds="True" FlowDirection="LeftToRight">
 <Rectangle Width="420" Height="245" Fill="#FF101A53" Opacity=".24"/>
 <Rectangle Width="55" Height="245" Fill="#FF192B69"/><Rectangle Canvas.Left="60" Width="48" Height="245" Fill="#FF203E87"/><Rectangle Canvas.Left="125" Canvas.Top="55" Width="54" Height="190" Fill="#FF14265D"/><Rectangle Canvas.Left="195" Canvas.Top="10" Width="48" Height="235" Fill="#FF182B70"/><Rectangle Canvas.Left="270" Canvas.Top="65" Width="55" Height="180" Fill="#FF14245B"/><Rectangle Canvas.Left="350" Width="50" Height="245" Fill="#FF1B3478"/>
 <Rectangle Canvas.Left="20" Canvas.Top="45" Width="4" Height="80" Fill="#FF37CFFF"/><Rectangle Canvas.Left="140" Canvas.Top="85" Width="5" Height="96" Fill="#FFB54DFF"/><Rectangle Canvas.Left="210" Canvas.Top="35" Width="4" Height="105" Fill="#FF40C9FF"/><Rectangle Canvas.Left="365" Canvas.Top="28" Width="5" Height="130" Fill="#FF9C56FF"/>
@@ -132,7 +132,7 @@
                 </Grid>
                 <Grid Grid.Row="3">
                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                    <TextBlock Text="قابلیت‌های اصلی" FontSize="18" FontWeight="Bold" Margin="0,0,0,12"/>
+                    <DockPanel Margin="0,0,0,12"><TextBlock Text="☆" Foreground="#FFFFC65C" FontSize="22" DockPanel.Dock="Right" Margin="0,0,8,0"/><TextBlock Text="قابلیت‌های اصلی" FontSize="18" FontWeight="Bold"/></DockPanel>
                     <UniformGrid Grid.Row="1" Columns="5" Rows="1">
                         <Border Background="{StaticResource Panel2}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="15" Padding="17" Margin="0,0,8,8"><StackPanel><TextBlock Text="⚡" Foreground="#FFFFB64A" FontSize="25"/><TextBlock Text="استخراج هوشمند فایل‌ها" FontWeight="SemiBold" Margin="0,8,0,4" TextAlignment="Center"/><TextBlock Text="شناسایی منابع متنی بازی" Foreground="{StaticResource Muted}" FontSize="12" TextAlignment="Center"/></StackPanel></Border>
                         <Border Background="{StaticResource Panel2}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="15" Padding="17" Margin="4,0,4,8"><StackPanel><TextBlock Text="⚙" Foreground="#FF9B68FF" FontSize="25"/><TextBlock Text="ویرایش پیشرفته" FontWeight="SemiBold" Margin="0,8,0,4" TextAlignment="Center"/><TextBlock Text="و واژه‌نامه" Foreground="{StaticResource Muted}" FontSize="12" TextAlignment="Center"/></StackPanel></Border>
@@ -155,7 +155,7 @@
             </Grid>
         </Grid>
         <Border Grid.Row="2" Background="#FF10172B" BorderBrush="{StaticResource Line}" BorderThickness="1,1,1,1" CornerRadius="0,0,15,15" Padding="16,7">
-            <DockPanel><TextBlock Text="●  آماده به کار" Foreground="#FF48D98D" DockPanel.Dock="Right"/><TextBlock Text="نسخه: 1.0.0   |   ساخت: 2026-12-10" Foreground="{StaticResource Muted}" HorizontalAlignment="Center"/><TextBlock Text="فارسی" Foreground="{StaticResource Muted}" DockPanel.Dock="Left"/></DockPanel>
+            <DockPanel><TextBlock Text="●  آماده به کار" Foreground="#FF48D98D" DockPanel.Dock="Right"/><TextBlock Text="ساخت: 2026-12-10   |   نسخه: 1.0.0" Foreground="{StaticResource Muted}" HorizontalAlignment="Center"/><TextBlock Text="فارسی" Foreground="{StaticResource Muted}" DockPanel.Dock="Left"/></DockPanel>
         </Border>
     </Grid></Border>
 </Window>
