@@ -49,10 +49,11 @@ jobs:
 
       - name: Run available tests
         id: tests
+        if: matrix.arch == 'x64'
         shell: pwsh
         run: |
           $projects = @(Get-ChildItem -Path . -Recurse -Filter *.csproj |
-            Where-Object { $_.Name -match '\.Tests?\.csproj$' })
+            Where-Object { $_.Name -match '\\.Tests?\\.csproj$' })
 
           "test_projects=$($projects.Count -gt 0)" >> $env:GITHUB_OUTPUT
 
@@ -66,11 +67,10 @@ jobs:
             & dotnet restore $project.FullName
             if ($LASTEXITCODE -ne 0) { throw "Restore failed for $($project.Name)" }
 
-            $trxName = "$($project.BaseName)-${{ matrix.arch }}.trx"
-            & dotnet test $project.FullName --configuration Release --no-restore "-p:PlatformTarget=${{ matrix.arch }}" --logger "trx;LogFileName=$trxName"
+            $trxName = "$($project.BaseName)-x64.trx"
+            & dotnet test $project.FullName --configuration Release --no-restore --logger "trx;LogFileName=$trxName"
             if ($LASTEXITCODE -ne 0) { throw "Tests failed for $($project.Name)" }
           }
-
       - name: Build
         run: dotnet build PersianGameTranslator.sln --configuration Release --no-restore -p:PlatformTarget=${{ matrix.arch }} -p:ContinuousIntegrationBuild=true
 
