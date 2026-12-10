@@ -16,7 +16,7 @@
 | Godot | GDScript | Read-only `tr()` / `tr_n()` source-key extractor |
 | GameMaker | GML | Initial literal extraction helper; runtime integration and parser validation pending |
 | CryEngine | C++ | Read-only localization-resource file enumerator |
-| RPG Maker | JavaScript | MV/MZ JSON text collector |
+| RPG Maker | JavaScript + Ruby | MV/MZ JSON and legacy RGSS script extractors |
 | Ren'Py | Python | Read-only `.rpy` dialogue/string extractor |
 | Cocos Creator | TypeScript | Explicit localization-key extractor |
 | Defold | Lua | `msg.set_text` / `gui.set_text` literal extractor |
