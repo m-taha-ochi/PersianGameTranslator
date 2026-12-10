@@ -33,7 +33,7 @@ public sealed class UnrealIoStoreRebuilder
         Directory.CreateDirectory(Path.GetDirectoryName(output)!);
         try
         {
-            await RunAsync(retocExecutable, new[] { "unpack-raw", Path.GetFullPath(sourceUtoc), temp }, cancellationToken);
+            await RunAsync(retocExecutable, new[] { "unpack-raw", Path.GetFullPath(sourceUtoc), temp }, cancellationToken, useGameKey: true);
             var manifestPath = Path.Combine(temp, "manifest.json");
             var chunksRoot = Path.Combine(temp, "chunks");
             if (!File.Exists(manifestPath) || !Directory.Exists(chunksRoot))
@@ -97,10 +97,15 @@ public sealed class UnrealIoStoreRebuilder
         return string.Join('/', segments);
     }
 
-    private static async Task RunAsync(string executable, IEnumerable<string> arguments, CancellationToken token)
+    private static async Task RunAsync(string executable, IEnumerable<string> arguments, CancellationToken token, bool useGameKey = false)
     {
         var start = new ProcessStartInfo(executable)
         { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
+        if (useGameKey && !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("PGT_UNREAL_AES_KEY")))
+        {
+            start.ArgumentList.Add("--aes-key");
+            start.ArgumentList.Add(Environment.GetEnvironmentVariable("PGT_UNREAL_AES_KEY")!);
+        }
         foreach (var argument in arguments) start.ArgumentList.Add(argument);
         using var process = new Process { StartInfo = start };
         if (!process.Start()) throw new InvalidOperationException("Could not start retoc.");
