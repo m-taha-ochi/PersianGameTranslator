@@ -282,8 +282,7 @@ public partial class MainWindow : Window
             _workspaceDirectory = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "PersianGameTranslator", "Workspace",
-                Path.GetFileNameWithoutExtension(_selectedExecutable),
-                DateTime.UtcNow.ToString("yyyyMMdd-HHmmssfff"));
+                Path.GetFileNameWithoutExtension(_selectedExecutable));
             Directory.CreateDirectory(_workspaceDirectory);
 
             var copied = 0;
@@ -303,6 +302,18 @@ public partial class MainWindow : Window
                 ExtractPercentText.Text = ToPersianDigits($"{(int)ExtractProgress.Value}٪");
                 await Task.Yield();
             }
+
+            // Keep the game workspace stable so rollback backups remain discoverable.
+            // Clear only generated extraction and archive outputs before a fresh extraction.
+            foreach (var generatedDirectory in new[] { "UnrealArchives", "TranslatedLocres", "PatchFiles" })
+            {
+                var generatedPath = Path.Combine(_workspaceDirectory, generatedDirectory);
+                if (Directory.Exists(generatedPath)) Directory.Delete(generatedPath, true);
+            }
+            foreach (var generatedFile in Directory.EnumerateFiles(_workspaceDirectory, "*_Persian_*_P.pak", SearchOption.TopDirectoryOnly))
+                File.Delete(generatedFile);
+            foreach (var generatedFile in Directory.EnumerateFiles(_workspaceDirectory, "*_Persian_*_Rebuilt.*", SearchOption.TopDirectoryOnly))
+                File.Delete(generatedFile);
 
             var archiveWarnings = new List<string>();
             var archiveExtracted = 0;
