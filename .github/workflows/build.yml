@@ -38,7 +38,7 @@ jobs:
       - name: Cache NuGet packages
         uses: actions/cache@v4
         with:
-          path: ~\\.nuget\\packages
+          path: ~/.nuget/packages
           key: ${{ runner.os }}-nuget-${{ matrix.arch }}-${{ hashFiles('**/*.csproj') }}
           restore-keys: |
             ${{ runner.os }}-nuget-${{ matrix.arch }}-
