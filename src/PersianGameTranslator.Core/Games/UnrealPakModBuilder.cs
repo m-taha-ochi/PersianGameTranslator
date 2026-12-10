@@ -124,6 +124,6 @@ public sealed class UnrealPakModBuilder
         var error = await stderr;
         if (process.ExitCode != 0)
             throw new InvalidOperationException($"repak failed ({process.ExitCode}): {error} {output}".Trim());
-        return output + Environment.NewLine + error;
+        return output;
     }
 }
