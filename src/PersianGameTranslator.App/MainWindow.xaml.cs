@@ -16,6 +16,9 @@ public partial class MainWindow : Window
     private readonly GameScanner _scanner = new();
     private GameScanResult? _lastScan;
     private string? _latestReleaseUrl;
+    private string? _selectedExecutable;
+    private string? _workspaceDirectory;
+    private string? _backupDirectory;
     private static readonly HttpClient UpdateClient = new() { Timeout = TimeSpan.FromSeconds(5) };
 
     public MainWindow() => InitializeComponent();
@@ -100,10 +103,31 @@ public partial class MainWindow : Window
         }
     }
 
-    private void ApplyChanges_Click(object sender, RoutedEventArgs e)
+    private async void ApplyChanges_Click(object sender, RoutedEventArgs e)
     {
-        MessageBox.Show("اعمال تغییرات روی فایل‌های بازی هنوز به موتور و قالب فایل انتخاب‌شده وابسته است. تا زمان اعتبارسنجی خروجی، فایل اصلی بازی تغییر نمی‌کند.",
-            "اعمال تغییرات", MessageBoxButton.OK, MessageBoxImage.Information);
+        if (_lastScan is null || string.IsNullOrWhiteSpace(_workspaceDirectory))
+        {
+            MessageBox.Show("ابتدا مراحل انتخاب بازی و استخراج را کامل کنید.", "نصب ترجمه",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        InstallStatusText.Text = "در حال بررسی امکان نصب امن…";
+        InstallProgress.Value = 0;
+        InstallPercentText.Text = "۰٪";
+
+        // Never modify a game until a format-specific writer has passed validation.
+        // This build intentionally refuses to claim installation where no safe writer exists.
+        var supportedWriter = false;
+        if (!supportedWriter)
+        {
+            InstallStatusText.Text = "برای قالب‌های استخراج‌شده، نویسنده و بازسازِ اعتبارسنجی‌شده هنوز در دسترس نیست؛ فایل‌های بازی دست‌نخورده باقی ماندند.";
+            MessageBox.Show("نصب متوقف شد تا از آسیب به فایل‌های اصلی جلوگیری شود. این نسخه هنوز برای قالب‌های پیدا‌شده، مسیر نوشتن و بازسازیِ اعتبارسنجی‌شده ندارد؛ بنابراین هیچ فایلی تغییر نکرد.", 
+                "نصب امن در دسترس نیست", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        await Task.CompletedTask;
     }
 
     private void PersianTools_Click(object sender, RoutedEventArgs e)
@@ -121,120 +145,114 @@ public partial class MainWindow : Window
             CheckFileExists = true,
             Multiselect = false
         };
+        if (dialog.ShowDialog() != true) return;
 
-        if (dialog.ShowDialog() != true)
-            return;
-
-        try
-        {
-            IsEnabled = false;
-            var result = await _scanner.ScanExecutableAsync(dialog.FileName);
-            _lastScan = result;
-            var report = new StringBuilder()
-                .AppendLine($"فایل انتخاب‌شده: {Path.GetFileName(result.ExecutablePath)}")
-                .AppendLine($"موتور: {result.Engine}")
-                .AppendLine($"اطمینان تشخیص: {result.Confidence}")
-                .AppendLine($"فایل‌های بررسی‌شده: {result.FilesInspected:N0}")
-                .AppendLine($"فایل‌های متنیِ کاندید: {result.TextCandidates.Count:N0}")
-                .AppendLine()
-                .AppendLine("نشانه‌های موتور:");
-
-            foreach (var evidence in result.DetectionEvidence)
-                report.AppendLine($"• {evidence}");
-
-            report.AppendLine().AppendLine("نمونه فایل‌های متنی:");
-            foreach (var candidate in result.TextCandidates.Take(25))
-                report.AppendLine($"• {candidate.RelativePath} ({candidate.Encoding})");
-
-            if (result.TextCandidates.Count > 25)
-                report.AppendLine($"… و {result.TextCandidates.Count - 25:N0} فایل دیگر");
-
-            if (result.PakArchives.Count > 0)
-            {
-                report.AppendLine().AppendLine("بررسی آرشیوهای PAK:");
-                foreach (var pak in result.PakArchives)
-                {
-                    var pakVersion = pak.PakVersion?.ToString() ?? "نامشخص";
-                    var pakSizeGb = (pak.SizeBytes / 1024d / 1024d / 1024d).ToString("F2");
-                    var pakName = Path.GetFileName(pak.Path);
-                    report.AppendLine("• " + pakName + " | " + pakSizeGb + " GB | " + pak.IndexStatus + " | نسخه: " + pakVersion);
-                    report.AppendLine("  " + pak.Message);
-                }
-            }
-
-            if (result.Warnings.Count > 0)
-            {
-                report.AppendLine().AppendLine("هشدارها:");
-                foreach (var warning in result.Warnings)
-                    report.AppendLine($"• {warning}");
-            }
-
-            report.AppendLine().AppendLine("توجه: این نسخه هنوز ترجمه خودکار انجام نمی‌دهد؛ فایل‌های پیدا‌شده فقط برای مرحله آماده‌سازی هستند.");
-            MessageBox.Show(report.ToString(), "گزارش بررسی بازی",
-                MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show($"بررسی فایل ناموفق بود:\n{ex.Message}",
-                "خطا", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
-        finally
-        {
-            IsEnabled = true;
-        }
+        _selectedExecutable = Path.GetFullPath(dialog.FileName);
+        _lastScan = null;
+        _workspaceDirectory = null;
+        SelectedGameText.Text = "بازی انتخاب‌شده: " + Path.GetFileName(_selectedExecutable);
+        ExtractStatusText.Text = "فایل بازی انتخاب شد. برای استخراج، دکمه زیر را بزن.";
+        ExtractSummaryText.Text = "آماده شروع استخراج.";
+        ExtractProgress.Value = 0;
+        ExtractPercentText.Text = "۰٪";
+        ShowPanel("Extract");
+        await Task.CompletedTask;
     }
-
 
     private async void ExtractPak_Click(object sender, RoutedEventArgs e)
     {
-        if (_lastScan is null)
+        if (string.IsNullOrWhiteSpace(_selectedExecutable) || !File.Exists(_selectedExecutable))
         {
-            MessageBox.Show("اول فایل EXE بازی را انتخاب و اسکن کن.", "استخراج PAK",
+            MessageBox.Show("ابتدا فایل EXE بازی را انتخاب کنید.", "استخراج",
                 MessageBoxButton.OK, MessageBoxImage.Information);
+            ShowPanel("Home");
             return;
         }
-
-        var dialog = new OpenFolderDialog
-        {
-            Title = "پوشه خروجی فایل‌های متنی استخراج‌شده را انتخاب کنید",
-            Multiselect = false
-        };
-        if (dialog.ShowDialog(this) != true) return;
 
         try
         {
             IsEnabled = false;
-            var result = await new UnrealPakTextExtractor().ExtractTextFilesAsync(
-                _lastScan.RootPath, dialog.FolderName);
-            var report = new StringBuilder()
-                .AppendLine("استخراج آرشیوهای Unreal تمام شد.")
-                .AppendLine($"آرشیوهای PAK/IoStore: {result.ArchivesDiscovered:N0}")
-                .AppendLine($"فایل‌های شناسایی‌شده: {result.FilesDiscovered:N0}")
-                .AppendLine($"فایل‌های متنی استخراج‌شده: {result.TextFilesExtracted:N0}")
-                .AppendLine($"حجم خروجی: {result.BytesExtracted / 1024d / 1024d:F2} MB")
-                .AppendLine($"مسیر خروجی: {result.OutputDirectory}");
-            if (result.Warnings.Count > 0)
+            ExtractButton.IsEnabled = false;
+            ExtractStatusText.Text = "در حال بررسی منابع قابل پشتیبانی بازی…";
+            ExtractSummaryText.Text = "در حال آماده‌سازی فضای کاری امن خارج از پوشه بازی.";
+            ExtractProgress.Value = 0;
+            ExtractPercentText.Text = "۰٪";
+
+            _lastScan = await _scanner.ScanExecutableAsync(_selectedExecutable);
+            _workspaceDirectory = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "PersianGameTranslator", "Workspace",
+                Path.GetFileNameWithoutExtension(_selectedExecutable));
+            Directory.CreateDirectory(_workspaceDirectory);
+
+            var copied = 0;
+            var candidates = _lastScan.TextCandidates;
+            foreach (var candidate in candidates)
             {
-                report.AppendLine().AppendLine("هشدارها:");
-                foreach (var warning in result.Warnings.Take(15))
-                    report.AppendLine("• " + warning);
-                if (result.Warnings.Count > 15)
-                    report.AppendLine($"… و {result.Warnings.Count - 15:N0} هشدار دیگر");
+                var source = Path.GetFullPath(Path.Combine(_lastScan.RootPath, candidate.RelativePath));
+                var target = Path.GetFullPath(Path.Combine(_workspaceDirectory, candidate.RelativePath));
+                var prefix = Path.TrimEndingDirectorySeparator(Path.GetFullPath(_workspaceDirectory)) + Path.DirectorySeparatorChar;
+                if (!target.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) || !File.Exists(source))
+                    continue;
+
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                File.Copy(source, target, true);
+                copied++;
+                ExtractProgress.Value = candidates.Count == 0 ? 0 : copied * 100d / candidates.Count;
+                ExtractPercentText.Text = ToPersianDigits($"{(int)ExtractProgress.Value}٪");
+                await Task.Yield();
             }
-            MessageBox.Show(report.ToString(), "گزارش استخراج PAK",
-                MessageBoxButton.OK, MessageBoxImage.Information);
+
+            var archiveWarnings = new List<string>();
+            var archiveExtracted = 0;
+            if (_lastScan.Engine == GameEngine.Unreal &&
+                _lastScan.PakArchives.Count > 0)
+            {
+                try
+                {
+                    var archiveOutput = Path.Combine(_workspaceDirectory, "UnrealArchives");
+                    var archiveResult = await new UnrealPakTextExtractor().ExtractTextFilesAsync(
+                        _lastScan.RootPath, archiveOutput);
+                    archiveExtracted = archiveResult.TextFilesExtracted;
+                    archiveWarnings.AddRange(archiveResult.Warnings);
+                }
+                catch (Exception ex)
+                {
+                    archiveWarnings.Add("برخی منابع بسته‌بندی‌شده قابل استخراج نبودند: " + ex.Message);
+                }
+            }
+
+            ExtractProgress.Value = 100;
+            ExtractPercentText.Text = "۱۰۰٪";
+            var total = copied + archiveExtracted;
+            ExtractStatusText.Text = total > 0
+                ? "استخراج منابع قابل‌خواندن به پایان رسید."
+                : "منبع متنیِ قابل استخراج پیدا نشد.";
+            ExtractSummaryText.Text = total > 0
+                ? $"{total:N0} فایل متنی در فضای کاری برنامه آماده شد. فایل‌های اصلی بازی تغییر نکردند."
+                : "هیچ فایل متنی قابل‌خواندن پیدا نشد. ممکن است منابع بازی در قالب‌های پشتیبانی‌نشده یا رمزگذاری‌شده باشند.";
+            if (archiveWarnings.Count > 0)
+                ExtractSummaryText.Text += Environment.NewLine + "بعضی منابع قابل پردازش نبودند و در گزارش داخلی ثبت شدند.";
+
+            if (total > 0)
+            {
+                TranslationStatusText.Text = $"{total:N0} فایل متنی استخراج‌شده برای مرحله ترجمه آماده است.";
+                ShowPanel("Translate");
+            }
         }
         catch (Exception ex)
         {
-            MessageBox.Show("استخراج PAK انجام نشد. اگر آرشیو رمزگذاری شده باشد، کلید معتبر بازی لازم است.\n\n" + ex.Message,
+            ExtractStatusText.Text = "استخراج کامل نشد.";
+            ExtractSummaryText.Text = "عملیات ناموفق بود؛ نتیجه ناقص به‌عنوان موفق ثبت نشد.";
+            MessageBox.Show("استخراج کامل نشد:\n" + ex.Message,
                 "خطای استخراج", MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
         {
             IsEnabled = true;
+            ExtractButton.IsEnabled = true;
         }
     }
-
 
     private async void CreateBackup_Click(object sender, RoutedEventArgs e)
     {
@@ -342,4 +360,77 @@ public partial class MainWindow : Window
         }
         return executableDirectory;
     }
+
+    private void Translate_Click(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(_workspaceDirectory) || !Directory.Exists(_workspaceDirectory))
+        {
+            MessageBox.Show("ابتدا استخراج فایل‌ها را کامل کنید.", "ترجمه",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        // The current repository contains Persian text normalization and editing tools,
+        // but no integrated semantic translation provider. Do not fabricate translated output.
+        TranslationStatusText.Text = "ابزارهای ویرایش و آماده‌سازی متن در دسترس‌اند؛ موتور ترجمه خودکارِ معنایی هنوز به برنامه متصل نشده است.";
+        MessageBox.Show("هسته فعلی می‌تواند متن فارسی را نرمال‌سازی و اعتبارسنجی کند، اما هنوز موتور ترجمه معناییِ خودکار ندارد. برای جلوگیری از تولید ترجمه ساختگی، نصب ترجمه فعال نشده است.",
+            "موتور ترجمه", MessageBoxButton.OK, MessageBoxImage.Warning);
+        var window = new PersianTextToolsWindow { Owner = this };
+        window.ShowDialog();
+    }
+
+    private void Home_Click(object sender, RoutedEventArgs e) => ShowPanel("Home");
+    private void Settings_Click(object sender, RoutedEventArgs e) => ShowPanel("Settings");
+    private void About_Click(object sender, RoutedEventArgs e) => ShowPanel("About");
+
+    private void Back_Click(object sender, RoutedEventArgs e)
+    {
+        if (HomePanel.Visibility == Visibility.Visible) return;
+        if (ExtractPanel.Visibility == Visibility.Visible) ShowPanel("Home");
+        else if (TranslatePanel.Visibility == Visibility.Visible) ShowPanel("Extract");
+        else if (InstallPanel.Visibility == Visibility.Visible) ShowPanel("Translate");
+        else ShowPanel("Home");
+    }
+
+    private void ShowPanel(string panel)
+    {
+        HomePanel.Visibility = panel == "Home" ? Visibility.Visible : Visibility.Collapsed;
+        ExtractPanel.Visibility = panel == "Extract" ? Visibility.Visible : Visibility.Collapsed;
+        TranslatePanel.Visibility = panel == "Translate" ? Visibility.Visible : Visibility.Collapsed;
+        InstallPanel.Visibility = panel == "Install" ? Visibility.Visible : Visibility.Collapsed;
+        SettingsPanel.Visibility = panel == "Settings" ? Visibility.Visible : Visibility.Collapsed;
+        AboutPanel.Visibility = panel == "About" ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void ChooseBackupPath_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFolderDialog { Title = "محل ذخیره پشتیبان‌ها را انتخاب کنید" };
+        if (dialog.ShowDialog(this) != true) return;
+        _backupDirectory = dialog.FolderName;
+        BackupPathText.Text = _backupDirectory;
+    }
+
+    private void OpenGitHub_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo("https://github.com/m-taha-ochi/PersianGameTranslator")
+            { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("باز کردن صفحه پروژه ناموفق بود: " + ex.Message,
+                "GitHub", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private static string ToPersianDigits(string value)
+    {
+        const string western = "0123456789";
+        const string persian = "۰۱۲۳۴۵۶۷۸۹";
+        for (var i = 0; i < western.Length; i++)
+            value = value.Replace(western[i], persian[i]);
+        return value;
+    }
+
 }
