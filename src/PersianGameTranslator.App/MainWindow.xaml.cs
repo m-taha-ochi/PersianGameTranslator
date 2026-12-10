@@ -521,6 +521,7 @@ public partial class MainWindow : Window
                 TranslatePercentText.Text = ToPersianDigits($"{(int)TranslateProgress.Value}٪");
             }
 
+            var buildStamp = DateTime.UtcNow.ToString("yyyyMMdd-HHmmssfff");
             var packageStatus = "بسته‌بندی آرشیو انجام نشد؛ فایل‌های باینری LOCRES در PatchFiles آماده‌اند.";
             if (Environment.Is64BitOperatingSystem)
             {
@@ -535,7 +536,7 @@ public partial class MainWindow : Window
                     try
                     {
                         var outputPak = Path.Combine(_workspaceDirectory,
-                            Path.GetFileNameWithoutExtension(_selectedExecutable ?? "Game") + "_Persian_P.pak");
+                            Path.GetFileNameWithoutExtension(_selectedExecutable ?? "Game") + "_Persian_" + buildStamp + "_P.pak");
                         var built = await new UnrealPakModBuilder().BuildPatchAsync(
                             repak, sourcePak, patchRoot, outputPak);
                         packageStatus = $"پچ PAK ساخته و بررسی شد: {built.OutputPak} ({built.FilesPacked} فایل، {built.PakVersion}).";
@@ -556,7 +557,7 @@ public partial class MainWindow : Window
                         try
                         {
                             var outputUtoc = Path.Combine(_workspaceDirectory,
-                                Path.GetFileNameWithoutExtension(_selectedExecutable ?? "Game") + "_Persian_Rebuilt.utoc");
+                                Path.GetFileNameWithoutExtension(_selectedExecutable ?? "Game") + "_Persian_" + buildStamp + "_Rebuilt.utoc");
                             var built = await new UnrealIoStoreRebuilder().RebuildAsync(
                                 retoc, sourceUtoc, patchRoot, outputUtoc);
                             packageStatus = $"کانتینر IoStore کامل بازسازی و بررسی شد: {built.OutputUtoc} و {built.OutputUcas} ({built.ChunksReplaced} چانک). این خروجی جایگزین کامل کانتینر است، نه پچ کوچک.";
