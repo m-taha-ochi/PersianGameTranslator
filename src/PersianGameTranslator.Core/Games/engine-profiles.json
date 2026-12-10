@@ -1,0 +1,63 @@
+[
+  {
+    "engine": "Unity",
+    "displayName": "Unity",
+    "minimumScore": 5,
+    "signatures": [
+      { "kind": "fileNameEquals", "value": "UnityPlayer.dll", "weight": 5, "description": "UnityPlayer.dll" },
+      { "kind": "fileNameEquals", "value": "globalgamemanagers", "weight": 7, "description": "*_Data/globalgamemanagers" },
+      { "kind": "pathContains", "value": "/il2cpp_data/", "weight": 5, "description": "il2cpp_data directory" },
+      { "kind": "fileNameEquals", "value": "GameAssembly.dll", "weight": 4, "description": "GameAssembly.dll (IL2CPP)" }
+    ]
+  },
+  {
+    "engine": "UnrealEngine",
+    "displayName": "Unreal Engine",
+    "minimumScore": 5,
+    "signatures": [
+      { "kind": "pathContains", "value": "/content/paks/", "weight": 7, "description": "Content/Paks package directory" },
+      { "kind": "pathContains", "value": "/engine/binaries/", "weight": 4, "description": "Engine/Binaries directory" },
+      { "kind": "fileNameContains", "value": ".utoc", "weight": 6, "description": "IoStore .utoc container" },
+      { "kind": "fileNameContains", "value": ".ucas", "weight": 4, "description": "IoStore .ucas container" }
+    ]
+  },
+  {
+    "engine": "Godot",
+    "displayName": "Godot",
+    "minimumScore": 5,
+    "signatures": [
+      { "kind": "fileNameEquals", "value": "project.godot", "weight": 8, "description": "project.godot" },
+      { "kind": "fileNameContains", "value": ".pck", "weight": 5, "description": "Godot PCK package" },
+      { "kind": "fileNameContains", "value": "godot.windows.", "weight": 6, "description": "Godot Windows runtime" },
+      { "kind": "pathContains", "value": "/.godot/", "weight": 3, "description": ".godot project metadata" }
+    ]
+  },
+  {
+    "engine": "GameMaker",
+    "displayName": "GameMaker",
+    "minimumScore": 5,
+    "signatures": [
+      { "kind": "fileNameEquals", "value": "data.win", "weight": 8, "description": "data.win game data" }
+    ]
+  },
+  {
+    "engine": "RpgMaker",
+    "displayName": "RPG Maker",
+    "minimumScore": 5,
+    "signatures": [
+      { "kind": "pathContains", "value": "/www/data/", "weight": 6, "description": "www/data database directory" },
+      { "kind": "fileNameEquals", "value": "rpg_core.js", "weight": 5, "description": "RPG Maker MV runtime" },
+      { "kind": "fileNameEquals", "value": "rmmz_core.js", "weight": 5, "description": "RPG Maker MZ runtime" }
+    ]
+  },
+  {
+    "engine": "RenPy",
+    "displayName": "Ren'Py",
+    "minimumScore": 5,
+    "signatures": [
+      { "kind": "fileNameEquals", "value": "renpy.exe", "weight": 8, "description": "renpy.exe runtime" },
+      { "kind": "pathContains", "value": "/renpy/", "weight": 5, "description": "Ren'Py runtime directory" },
+      { "kind": "fileNameEquals", "value": "script.rpa", "weight": 5, "description": "script.rpa archive" }
+    ]
+  }
+]
