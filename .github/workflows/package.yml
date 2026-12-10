@@ -10,6 +10,11 @@ on:
 permissions:
   contents: read
 
+# Keep only the newest package run for each branch; rapid fixes must not queue behind stale builds.
+concurrency:
+  group: pgt-package-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-unreal-tools:
     name: Build pinned Unreal archive tools
