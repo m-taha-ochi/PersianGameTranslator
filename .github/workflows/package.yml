@@ -11,7 +11,73 @@ permissions:
   contents: read
 
 jobs:
+  build-unreal-tools:
+    name: Build pinned Unreal archive tools
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Install stable Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Download and verify repak, build pinned retoc
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tools = Join-Path $env:RUNNER_TEMP 'pgt-unreal-tools'
+          New-Item -ItemType Directory -Force -Path $tools | Out-Null
+
+          $repakZip = Join-Path $env:RUNNER_TEMP 'repak.zip'
+          $repakUrl = 'https://github.com/trumank/repak/releases/download/v0.2.3/repak_cli-x86_64-pc-windows-msvc.zip'
+          Invoke-WebRequest -Uri $repakUrl -OutFile $repakZip
+          $expected = '6720d602144d75df477a99d5bedb6ea780997546afc335901d4937cafeaa73fa'
+          $actual = (Get-FileHash -LiteralPath $repakZip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw "repak SHA-256 mismatch: $actual" }
+          $repakExtract = Join-Path $env:RUNNER_TEMP 'repak-extract'
+          Expand-Archive -LiteralPath $repakZip -DestinationPath $repakExtract -Force
+          $repak = Get-ChildItem -LiteralPath $repakExtract -Filter repak.exe -File -Recurse | Select-Object -First 1
+          if ($null -eq $repak) { throw 'repak.exe was not present in the verified release archive.' }
+          Copy-Item -LiteralPath $repak.FullName -Destination (Join-Path $tools 'repak.exe')
+
+          $retocSource = Join-Path $env:RUNNER_TEMP 'retoc-source'
+          git clone --filter=blob:none https://github.com/trumank/retoc.git $retocSource
+          if ($LASTEXITCODE -ne 0) { throw 'Could not clone retoc source.' }
+          git -C $retocSource checkout 885a8dae740cb1ce1e41ff2e74f67f9f0c118237
+          if ($LASTEXITCODE -ne 0) { throw 'Could not check out pinned retoc commit.' }
+          Push-Location $retocSource
+          try {
+            cargo build --release -p retoc_cli
+            if ($LASTEXITCODE -ne 0) { throw 'Building retoc from the pinned source failed.' }
+          } finally { Pop-Location }
+          $retoc = Join-Path $retocSource 'target/release/retoc.exe'
+          if (-not (Test-Path -LiteralPath $retoc)) { throw 'retoc.exe build output is missing.' }
+          Copy-Item -LiteralPath $retoc -Destination (Join-Path $tools 'retoc.exe')
+
+          & (Join-Path $tools 'repak.exe') --version
+          if ($LASTEXITCODE -ne 0) { throw 'repak smoke test failed.' }
+          & (Join-Path $tools 'retoc.exe') --version
+          if ($LASTEXITCODE -ne 0) { throw 'retoc smoke test failed.' }
+
+          $notices = @'
+          Third-party archive tools included in PersianGameTranslator:
+          - repak v0.2.3, https://github.com/trumank/repak
+            Windows x64 release archive SHA-256: 6720d602144d75df477a99d5bedb6ea780997546afc335901d4937cafeaa73fa
+            License: MIT OR Apache-2.0; see upstream LICENSE-MIT and LICENSE-APACHE.
+          - retoc source commit 885a8dae740cb1ce1e41ff2e74f67f9f0c118237, https://github.com/trumank/retoc
+            License: MIT; see upstream LICENSE.
+          These tools are optional helpers. Their presence does not imply that every game's archive version or encryption is supported.
+          '@
+          $notices | Set-Content -LiteralPath (Join-Path $tools 'THIRD-PARTY-NOTICES.txt') -Encoding UTF8
+
+      - name: Upload Unreal archive tools
+        uses: actions/upload-artifact@v4
+        with:
+          name: pgt-unreal-tools
+          path: ${{ runner.temp }}\pgt-unreal-tools\*
+          if-no-files-found: error
+          retention-days: 7
+
   package:
+    needs: build-unreal-tools
     name: Windows installer (${{ matrix.rid }})
     runs-on: windows-latest
     timeout-minutes: 25
@@ -24,6 +90,12 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+
+      - name: Download pinned Unreal archive tools
+        uses: actions/download-artifact@v4
+        with:
+          name: pgt-unreal-tools
+          path: tool-staging
 
       - name: Setup .NET 10
         uses: actions/setup-dotnet@v4
@@ -57,6 +129,15 @@ jobs:
           $platform = if ("${{ matrix.rid }}" -eq "win-x86") { "x86" } else { "x64" }
           dotnet publish src/PersianGameTranslator.App/PersianGameTranslator.App.csproj --configuration Release --runtime ${{ matrix.rid }} --self-contained true "-p:PlatformTarget=$platform" -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -p:DebugSymbols=false --output publish
           if ($LASTEXITCODE -ne 0) { throw "Publish failed for ${{ matrix.rid }}" }
+
+      - name: Add verified Unreal archive tools
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path publish/Tools | Out-Null
+          Copy-Item -Path tool-staging/* -Destination publish/Tools -Recurse -Force
+          if (-not (Test-Path publish/Tools/repak.exe) -or -not (Test-Path publish/Tools/retoc.exe)) {
+            throw 'The verified Unreal archive tools were not copied into the installer payload.'
+          }
 
       - name: Add install notes, offline recovery helper, and package
         shell: pwsh
@@ -175,16 +256,17 @@ jobs:
           CURRENT CAPABILITIES
           - Read-only game scan with engine detection profiles for ten engine families.
           - Finds readable loose-text candidates.
-          - Unreal PAK/IoStore read-only extraction and .locres TSV export foundation.
+          - Unreal PAK/IoStore read-only extraction, LOCRES v0-v3 binary write-back, repak-based patch PAK creation, and retoc raw-chunk IoStore rebuild helpers.
           - OpenAI-compatible semantic translation of exported Unreal LOCRES TSV rows when PGT_OPENAI_API_KEY is configured.
           - Persian typography normalization, glossary storage, and approved translation memory in the core.
           - Creates SHA-256 verified backups and restores files from a verified backup.
           - Includes a separate PowerShell recovery script if the app itself will not start.
 
           IMPORTANT LIMITATIONS
-          - Semantic translation currently handles exported Unreal LOCRES TSV review tables only; it does not compile binary LOCRES or rebuild PAK/IoStore.
-          - Engine detection is informational; most engine-specific adapters are prototypes and are not wired into the Windows UI.
-          - Unreal PAK/IoStore write-back/repacking, .locres compilation, and complete RTL font injection are not implemented.
+          - Binary LOCRES write-back supports versions 0-3 and preserves stored hashes; it must still be validated against each game's real fixture.
+          - repak creates a separate patch PAK only when the source archive is readable and the version/mount point are supported.
+          - retoc rebuilds a complete IoStore container from raw chunks; this is not a small patch container and is blocked when the manifest/chunk layout is unsupported.
+          - The app does not automatically replace installed game archives. Create and test a backup before manual deployment.
           - Encrypted archives may require a legitimate game-specific key.
           Always create a backup before changing game files.
           "@ | Set-Content -Path publish/INSTALL.txt -Encoding UTF8
