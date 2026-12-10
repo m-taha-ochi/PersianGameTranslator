@@ -23,9 +23,9 @@ public sealed class UnrealPakModBuilder
 
         var sourceListing = await RunAsync(repakExecutable,
             new[] { "list", "-s", "", Path.GetFullPath(sourcePak) }, cancellationToken);
-        var sourcePaths = sourceListing.Split(new[] { '\\r', '\\n' }, StringSplitOptions.RemoveEmptyEntries)
-            .Select(s => s.Trim().Replace('\\\\', '/')).ToArray();
-        var stagedPaths = files.Select(f => Path.GetRelativePath(patchRoot, f).Replace('\\\\', '/')).ToArray();
+        var sourcePaths = sourceListing.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(s => s.Trim().Replace('\\', '/')).ToArray();
+        var stagedPaths = files.Select(f => Path.GetRelativePath(patchRoot, f).Replace('\\', '/')).ToArray();
         if (!stagedPaths.Any(path => sourcePaths.Any(item => item.EndsWith(path, StringComparison.OrdinalIgnoreCase))))
             throw new InvalidDataException("The selected source PAK does not contain any staged virtual path; choose the archive that owns the localization resource.");
 
@@ -49,9 +49,9 @@ public sealed class UnrealPakModBuilder
             if (!ReadValue(verifyInfo, "version").Equals(version, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("Built PAK version does not match the source PAK version.");
             var listing = await RunAsync(repakExecutable, new[] { "list", "-s", "", fullOutput }, cancellationToken);
-            var expected = files.Select(f => Path.GetRelativePath(patchRoot, f).Replace('\\', '/')).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var expected = files.Select(f => Path.GetRelativePath(patchRoot, f).Replace('\', '/')).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var listed = listing.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
-                .Select(s => s.Trim().Replace('\\', '/')).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                .Select(s => s.Trim().Replace('\', '/')).ToHashSet(StringComparer.OrdinalIgnoreCase);
             if (expected.Any(path => !listed.Any(item => item.EndsWith(path, StringComparison.OrdinalIgnoreCase))))
                 throw new InvalidDataException("Built PAK verification did not find every staged file.");
             return new(fullOutput, version, mountPoint, files.Length);
@@ -69,7 +69,7 @@ public sealed class UnrealPakModBuilder
     private static bool IsSafeMountPoint(string mountPoint)
     {
         if (string.IsNullOrWhiteSpace(mountPoint) || !mountPoint.StartsWith("../../../", StringComparison.Ordinal)) return false;
-        if (mountPoint.Contains('\\') || mountPoint.Contains(':')) return false;
+        if (mountPoint.Contains('\') || mountPoint.Contains(':')) return false;
         var segments = mountPoint.Split('/', StringSplitOptions.RemoveEmptyEntries);
         if (segments.Length < 3 || segments[0] != ".." || segments[1] != ".." || segments[2] != "..")
             return false;
