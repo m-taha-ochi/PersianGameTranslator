@@ -1,0 +1,108 @@
+using System.Diagnostics;
+using System.Text.Json;
+
+namespace PersianGameTranslator.Core.Games;
+
+public sealed record UnrealIoStoreBuildResult(string OutputUtoc, string OutputUcas, int ChunksReplaced);
+
+/// <summary>
+/// Rebuilds a complete IoStore container from its raw chunk manifest, replacing only chunks
+/// whose virtual paths match staged files. This is not a patch-container writer.
+/// </summary>
+public sealed class UnrealIoStoreRebuilder
+{
+    public async Task<UnrealIoStoreBuildResult> RebuildAsync(
+        string retocExecutable, string sourceUtoc, string patchFilesDirectory, string outputUtoc,
+        CancellationToken cancellationToken = default)
+    {
+        if (!File.Exists(retocExecutable)) throw new FileNotFoundException("retoc.exe was not found.", retocExecutable);
+        if (!File.Exists(sourceUtoc)) throw new FileNotFoundException("Source UTOC was not found.", sourceUtoc);
+        if (!File.Exists(Path.ChangeExtension(sourceUtoc, ".ucas")))
+            throw new FileNotFoundException("The matching source UCAS file was not found.");
+        if (!Directory.Exists(patchFilesDirectory)) throw new DirectoryNotFoundException("Patch staging folder was not found.");
+        var staged = Directory.GetFiles(patchFilesDirectory, "*", SearchOption.AllDirectories);
+        if (staged.Length == 0) throw new InvalidOperationException("There are no staged files to insert.");
+
+        var output = Path.GetFullPath(outputUtoc);
+        if (!output.EndsWith(".utoc", StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException("Output must use the .utoc extension.", nameof(outputUtoc));
+        var outputUcas = Path.ChangeExtension(output, ".ucas");
+        if (File.Exists(output) || File.Exists(outputUcas))
+            throw new IOException("IoStore output already exists; choose a new output name.");
+        var temp = Path.Combine(Path.GetTempPath(), "PGT-IoStore-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(Path.GetDirectoryName(output)!);
+        try
+        {
+            await RunAsync(retocExecutable, new[] { "unpack-raw", Path.GetFullPath(sourceUtoc), temp }, cancellationToken);
+            var manifestPath = Path.Combine(temp, "manifest.json");
+            var chunksRoot = Path.Combine(temp, "chunks");
+            if (!File.Exists(manifestPath) || !Directory.Exists(chunksRoot))
+                throw new InvalidDataException("retoc did not produce the expected raw chunk manifest.");
+            using var manifest = JsonDocument.Parse(await File.ReadAllTextAsync(manifestPath, cancellationToken));
+            if (!manifest.RootElement.TryGetProperty("chunk_paths", out var paths) || paths.ValueKind != JsonValueKind.Object)
+                throw new InvalidDataException("retoc raw manifest has no chunk_paths map.");
+            var pathMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var item in paths.EnumerateObject())
+            {
+                var id = item.Name;
+                if (id.Length != 24 || !id.All(Uri.IsHexDigit))
+                    throw new NotSupportedException("retoc emitted a chunk ID format this build has not validated; refusing to repack.");
+                var chunkPath = Path.Combine(chunksRoot, id);
+                if (!File.Exists(chunkPath))
+                    throw new InvalidDataException("Raw chunk file is missing for manifest ID " + id);
+                pathMap[id] = NormalizeVirtualPath(item.Value.GetString() ?? string.Empty);
+            }
+
+            var replaced = 0;
+            foreach (var file in staged)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var relative = NormalizeVirtualPath(Path.GetRelativePath(patchFilesDirectory, file));
+                var matches = pathMap.Where(x => x.Value.Equals(relative, StringComparison.OrdinalIgnoreCase)).ToArray();
+                if (matches.Length != 1)
+                    throw new InvalidDataException(matches.Length == 0
+                        ? "No raw IoStore chunk maps to staged resource: " + relative
+                        : "More than one IoStore chunk maps to staged resource: " + relative);
+                var bytes = await File.ReadAllBytesAsync(file, cancellationToken);
+                await File.WriteAllBytesAsync(Path.Combine(chunksRoot, matches[0].Key), bytes, cancellationToken);
+                replaced++;
+            }
+
+            await RunAsync(retocExecutable, new[] { "pack-raw", temp, output }, cancellationToken);
+            if (!File.Exists(output) || !File.Exists(outputUcas) ||
+                new FileInfo(output).Length < 64 || new FileInfo(outputUcas).Length == 0)
+                throw new InvalidDataException("retoc did not produce both non-empty IoStore output files.");
+            await RunAsync(retocExecutable, new[] { "verify", output }, cancellationToken);
+            return new(output, outputUcas, replaced);
+        }
+        catch
+        {
+            if (File.Exists(output)) File.Delete(output);
+            if (File.Exists(outputUcas)) File.Delete(outputUcas);
+            throw;
+        }
+        finally
+        {
+            if (Directory.Exists(temp)) Directory.Delete(temp, true);
+        }
+    }
+
+    private static string NormalizeVirtualPath(string path) =>
+        path.Replace('\\\\', '/').TrimStart('/').Replace("../../../", string.Empty, StringComparison.Ordinal);
+
+    private static async Task RunAsync(string executable, IEnumerable<string> arguments, CancellationToken token)
+    {
+        var start = new ProcessStartInfo(executable)
+        { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
+        foreach (var argument in arguments) start.ArgumentList.Add(argument);
+        using var process = new Process { StartInfo = start };
+        if (!process.Start()) throw new InvalidOperationException("Could not start retoc.");
+        var stdout = process.StandardOutput.ReadToEndAsync(token);
+        var stderr = process.StandardError.ReadToEndAsync(token);
+        await process.WaitForExitAsync(token);
+        var output = await stdout;
+        var error = await stderr;
+        if (process.ExitCode != 0)
+            throw new InvalidOperationException($"retoc failed ({process.ExitCode}): {error} {output}".Trim());
+    }
+}
