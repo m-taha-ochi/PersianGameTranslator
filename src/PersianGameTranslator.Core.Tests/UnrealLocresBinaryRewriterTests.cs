@@ -27,7 +27,7 @@ public sealed class UnrealLocresBinaryRewriterTests
             Assert.Equal(1, count);
             Assert.Equal(bytes, await File.ReadAllBytesAsync(original));
             var rewritten = await File.ReadAllBytesAsync(output);
-            Assert.Contains(Encoding.Unicode.GetBytes("سلام {PlayerName}\0"), rewritten);
+            Assert.True(rewritten.AsSpan().IndexOf(Encoding.Unicode.GetBytes("سلام {PlayerName}\0")) >= 0);
             Assert.NotEqual(bytes, rewritten);
         }
         finally { Directory.Delete(root, true); }
