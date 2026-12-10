@@ -52,7 +52,7 @@ public sealed class RestoreService
                     var relative = ValidateRelativePath(item.RelativePath);
                     if (!seen.Add(relative))
                         throw new InvalidDataException("مسیر تکراری در فهرست بکاپ پیدا شد: " + relative);
-                    if (item.Length < 0 || item.Sha256.Length != 64 || !item.Sha256.All(Uri.IsHexDigit))
+                    if (item.Length < 0 || string.IsNullOrWhiteSpace(item.Sha256) || item.Sha256.Length != 64 || !item.Sha256.All(Uri.IsHexDigit))
                         throw new InvalidDataException("مشخصات فایل در بکاپ نامعتبر است: " + relative);
 
                     var entry = archive.GetEntry(relative.Replace('\\', '/'))
@@ -137,8 +137,9 @@ public sealed class RestoreService
         return fullPath;
     }
 
-    private sealed class BackupManifest
+    public sealed class BackupManifest
     {
+        public BackupManifest() { }
         public List<BackupFileEntry> Files { get; set; } = [];
     }
 }
