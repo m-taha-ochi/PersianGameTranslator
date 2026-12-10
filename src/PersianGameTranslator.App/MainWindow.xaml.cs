@@ -543,7 +543,13 @@ public partial class MainWindow : Window
         {
             TranslationStatusText.Text = "منبع LOCRES برای ترجمه خودکار پیدا نشد. فایل‌های متنی مستقل را در پوشه کاری باز کن، ترجمه کن و ذخیره کن؛ سپس نصب امن را انجام بده.";
             InstallStatusText.Text = "ترجمه دستی فایل‌های متنی مستقل آماده بررسی است. پس از ذخیره تغییرات، دکمه نصب را بزن.";
-            try { Process.Start(new ProcessStartInfo("explorer.exe", $"\\\"{_workspaceDirectory}\\\"") { UseShellExecute = true }); }
+            try
+            {
+                var explorer = new ProcessStartInfo("explorer.exe") { UseShellExecute = true };
+                explorer.ArgumentList.Add(_workspaceDirectory);
+                Process.Start(explorer);
+            }
+            catch { }
             catch { }
             ShowPanel("Install");
             return;
