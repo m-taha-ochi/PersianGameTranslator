@@ -29,4 +29,15 @@ public sealed record GameScanResult(
     IReadOnlyList<TextFileCandidate> TextCandidates,
     int FilesInspected,
     IReadOnlyList<string> Warnings,
-    DateTimeOffset ScannedAt);
+    DateTimeOffset ScannedAt,
+    IReadOnlyList<PakArchiveInfo> PakArchives);
+
+public enum PakIndexStatus { Invalid, Unknown, NotEncrypted, Encrypted }
+
+public sealed record PakArchiveInfo(
+    string Path,
+    long SizeBytes,
+    PakIndexStatus IndexStatus,
+    int? PakVersion,
+    long? IndexSizeBytes,
+    string Message);
