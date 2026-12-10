@@ -30,7 +30,7 @@ public sealed class UnrealLocresBinaryRewriter
                 if (bytes.Length != length || bytes[^1] != 0)
                     throw new InvalidDataException("Truncated ANSI FString.");
                 var raw = BitConverter.GetBytes(length).Concat(bytes).ToArray();
-                return new(Encoding.Latin1.GetString(bytes, 0, bytes.Length - 1), raw);
+                return new(Encoding.UTF8.GetString(bytes, 0, bytes.Length - 1), raw);
             }
             else
             {
