@@ -53,7 +53,7 @@ public sealed class UnrealLocresBinaryRewriter
             }
 
             // Unreal uses a negative character count for UTF-16 strings.
-            var bytes = Encoding.Unicode.GetBytes((replacement ?? Value) + "\\0");
+            var bytes = Encoding.Unicode.GetBytes((replacement ?? Value) + "\0");
             writer.Write(-(bytes.Length / 2));
             writer.Write(bytes);
         }
