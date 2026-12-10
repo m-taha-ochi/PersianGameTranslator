@@ -197,20 +197,20 @@
                         <StackPanel>
                             <TextBlock Text="مرحله ۳ از ۴" Foreground="#FF9B70FF" FontWeight="SemiBold"/>
                             <TextBlock Text="ترجمه متن‌ها و دیالوگ‌ها" Style="{StaticResource SectionTitle}" Margin="0,7,0,0"/>
-                            <TextBlock Text="متن‌های استخراج‌شده برای ترجمه آماده می‌شوند؛ ساختار، متغیرها و نشانه‌های بازی باید حفظ شوند." Style="{StaticResource BodyText}" Margin="0,8,0,0"/>
+                            <TextBlock Text="فایل‌های متنی مستقل را در پوشه کاری بازشده ویرایش و ترجمه کنید. نصب خودکار معنایی هنوز ارائه نشده؛ فایل‌های بسته‌بندی‌شده فقط خواندنی هستند." Style="{StaticResource BodyText}" Margin="0,8,0,0"/>
                         </StackPanel>
                         <Border Grid.Row="1" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="16" Padding="22" Margin="0,25,0,20">
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="موتور ترجمه" FontSize="17" FontWeight="Bold"/>
+                                <TextBlock Text="ویرایش و آماده‌سازی ترجمه" FontSize="17" FontWeight="Bold"/>
                                 <TextBlock x:Name="TranslationStatusText" Text="هنوز فایل قابل ترجمه‌ای آماده نشده است." Style="{StaticResource BodyText}" Margin="0,10,0,20"/>
                                 <ProgressBar x:Name="TranslateProgress" Height="10" Minimum="0" Maximum="100" Value="0"/>
                                 <TextBlock x:Name="TranslatePercentText" Text="۰٪" Foreground="#FF9B70FF" FontWeight="Bold" Margin="0,8,0,18"/>
-                                <TextBlock Text="هیچ ترجمه ناقص یا تأییدنشده‌ای به‌عنوان ترجمه موفق ثبت نمی‌شود." Foreground="#FFB8C6E8" TextWrapping="Wrap"/>
+                                <TextBlock Text="پس از ویرایش فایل‌های متنی مستقل، مرحله نصب فقط فایل‌های تغییرکرده را با بکاپ معتبر اعمال می‌کند. PAK و IoStore در این نسخه قابل بازسازی نیستند." Foreground="#FFB8C6E8" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Border>
                         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Left">
                             <Button Content="بازگشت" Click="Back_Click" Margin="0,0,10,0"/>
-                            <Button x:Name="TranslateButton" Content="ترجمه" Style="{StaticResource PrimaryButton}" Click="Translate_Click"/>
+                            <Button x:Name="TranslateButton" Content="بازکردن پوشه فایل‌ها" Style="{StaticResource PrimaryButton}" Click="Translate_Click"/>
                         </StackPanel>
                     </Grid>
                     <Grid x:Name="InstallPanel" Visibility="Collapsed">
