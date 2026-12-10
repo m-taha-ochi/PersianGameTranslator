@@ -24,7 +24,11 @@ Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 UninstallDisplayIcon={app}\{#MyAppExeName}
+#if AppArch == "win-x64"
+ArchitecturesAllowed=x64
+#else
 ArchitecturesAllowed=x86 x64
+#endif
 ArchitecturesInstallIn64BitMode=x64
 SetupLogging=yes
 CloseApplications=force
