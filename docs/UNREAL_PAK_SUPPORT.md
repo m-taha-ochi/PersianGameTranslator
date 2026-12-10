@@ -13,11 +13,11 @@ Current read-only behavior:
 
 ## Persian text tools
 
-The Core library includes deterministic Persian typography normalization, a local glossary, approved-translation memory, and a localization quality validator for placeholders and markup. These tools do not translate English sentences into Persian by themselves; semantic translation and the review/edit workflow are not yet integrated into the Windows UI.
+The Core library includes deterministic Persian typography normalization, a local glossary, approved-translation memory, and a localization quality validator for placeholders and markup. The Windows UI now connects an OpenAI-compatible Chat Completions provider for semantic translation of exported LOCRES TSV rows. It batches up to 30 strings, checks response count and placeholder/markup integrity, and writes a separate translated TSV so the extraction and original game files remain unchanged. Configure `PGT_OPENAI_API_KEY`; optional `PGT_TRANSLATION_MODEL` and `PGT_TRANSLATION_ENDPOINT` select the model and compatible endpoint. Game text is sent to that provider. This feature translates the review table only; it does not compile binary localization resources.
 
 ## Not implemented yet
 
-- Editing exported TSV rows and compiling translations back into valid `.locres`.
+- Compiling translated TSV rows back into valid, version-matched binary `.locres`.
 - Rebuilding PAK/IoStore containers or updating signatures and hashes.
 - Game-specific load-order validation and in-game regression testing.
 - Guaranteed RTL rendering, shaping, or font injection.
@@ -27,7 +27,7 @@ Encrypted containers require a legitimate key supplied by the game/developer. Th
 
 ## Hacker Simulator target
 
-Hacker Simulator is an Unreal Engine target, but the exact engine build and its package layout must be verified against the installed game files. Until a real game fixture is tested, compatibility must be treated as unverified. The current extractor is a non-destructive inspection/export stage, not a complete Persian patcher.
+Hacker Simulator is an Unreal Engine target, but the exact engine build and its package layout must be verified against the installed game files. Until a real game fixture is tested, compatibility must be treated as unverified. The current extractor and semantic TSV translator are non-destructive inspection/translation stages, not a complete Persian patcher.
 
 ## Validation before write-back
 
