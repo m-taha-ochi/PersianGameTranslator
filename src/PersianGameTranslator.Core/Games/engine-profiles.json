@@ -27,7 +27,7 @@
     "minimumScore": 5,
     "signatures": [
       { "kind": "fileNameEquals", "value": "project.godot", "weight": 8, "description": "project.godot" },
-      { "kind": "fileNameContains", "value": ".pck", "weight": 5, "description": "Godot PCK package" },
+      { "kind": "fileNameContains", "value": ".pck", "weight": 3, "description": "Godot PCK package" },
       { "kind": "fileNameContains", "value": "godot.windows.", "weight": 6, "description": "Godot Windows runtime" },
       { "kind": "pathContains", "value": "/.godot/", "weight": 3, "description": ".godot project metadata" }
     ]
@@ -57,7 +57,7 @@
     "signatures": [
       { "kind": "fileNameEquals", "value": "renpy.exe", "weight": 8, "description": "renpy.exe runtime" },
       { "kind": "pathContains", "value": "/renpy/", "weight": 5, "description": "Ren'Py runtime directory" },
-      { "kind": "fileNameEquals", "value": "script.rpa", "weight": 5, "description": "script.rpa archive" }
+      { "kind": "fileNameEquals", "value": "script.rpa", "weight": 3, "description": "script.rpa archive" }
     ]
   }
 ]
