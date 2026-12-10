@@ -164,6 +164,18 @@ jobs:
           Always create a backup before changing game files.
           "@ | Set-Content -Path publish/INSTALL.txt -Encoding UTF8
 
+          choco install innosetup -y --no-progress
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup installation failed" }
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
+          & $iscc "/DAppArch=${{ matrix.rid }}" "/DPublishDir=publish" "installer\PersianGameTranslator.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Setup.exe compilation failed for ${{ matrix.rid }}" }
+
+          $setup = "installer-output\PersianGameTranslator-Setup-${{ matrix.rid }}.exe"
+          if (-not (Test-Path $setup)) { throw "Installer output missing: $setup" }
+          $setupHash = (Get-FileHash $setup -Algorithm SHA256).Hash
+          "$setupHash  $setup" | Set-Content "$setup.sha256" -Encoding ASCII
+
           $zip = "PersianGameTranslator-${{ matrix.rid }}.zip"
           Compress-Archive -Path publish/* -DestinationPath $zip -Force
           $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
@@ -176,5 +188,7 @@ jobs:
           path: |
             PersianGameTranslator-${{ matrix.rid }}.zip
             PersianGameTranslator-${{ matrix.rid }}.zip.sha256
+            installer-output\PersianGameTranslator-Setup-${{ matrix.rid }}.exe
+            installer-output\PersianGameTranslator-Setup-${{ matrix.rid }}.exe.sha256
           if-no-files-found: error
           retention-days: 30
