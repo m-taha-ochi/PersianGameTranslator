@@ -205,7 +205,7 @@ public partial class MainWindow : Window
 
             var archiveWarnings = new List<string>();
             var archiveExtracted = 0;
-            if (_lastScan.Engine == GameEngine.Unreal &&
+            if (_lastScan.Engine == GameEngine.UnrealEngine &&
                 _lastScan.PakArchives.Count > 0)
             {
                 try
