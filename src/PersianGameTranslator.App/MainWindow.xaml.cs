@@ -520,8 +520,61 @@ public partial class MainWindow : Window
                 TranslatePercentText.Text = ToPersianDigits($"{(int)TranslateProgress.Value}٪");
             }
 
+            var packageStatus = "بسته‌بندی آرشیو انجام نشد؛ فایل‌های باینری LOCRES در PatchFiles آماده‌اند.";
+            if (Environment.Is64BitOperatingSystem)
+            {
+                var toolsRoot = Path.Combine(AppContext.BaseDirectory, "Tools");
+                var repak = Path.Combine(toolsRoot, "repak.exe");
+                var retoc = Path.Combine(toolsRoot, "retoc.exe");
+                var gameRoot = _lastScan?.RootPath ?? Path.GetDirectoryName(_selectedExecutable!)!;
+                var pakCandidates = _lastScan?.PakArchives.Select(p => p.Path).ToArray()
+                    ?? Directory.EnumerateFiles(gameRoot, "*.pak", SearchOption.AllDirectories).Take(100).ToArray();
+                foreach (var sourcePak in pakCandidates)
+                {
+                    try
+                    {
+                        var outputPak = Path.Combine(_workspaceDirectory,
+                            Path.GetFileNameWithoutExtension(_selectedExecutable ?? "Game") + "_Persian_P.pak");
+                        var built = await new UnrealPakModBuilder().BuildPatchAsync(
+                            repak, sourcePak, patchRoot, outputPak);
+                        packageStatus = $"پچ PAK ساخته و بررسی شد: {built.OutputPak} ({built.FilesPacked} فایل، {built.PakVersion}).";
+                        break;
+                    }
+                    catch (Exception ex)
+                    {
+                        packageStatus = "ساخت PAK ممکن نشد: " + ex.Message;
+                    }
+                }
+
+                if (!packageStatus.StartsWith("پچ PAK ساخته", StringComparison.Ordinal))
+                {
+                    var utocCandidates = Directory.EnumerateFiles(gameRoot, "*.utoc", SearchOption.AllDirectories)
+                        .Take(100).ToArray();
+                    foreach (var sourceUtoc in utocCandidates)
+                    {
+                        try
+                        {
+                            var outputUtoc = Path.Combine(_workspaceDirectory,
+                                Path.GetFileNameWithoutExtension(_selectedExecutable ?? "Game") + "_Persian_Rebuilt.utoc");
+                            var built = await new UnrealIoStoreRebuilder().RebuildAsync(
+                                retoc, sourceUtoc, patchRoot, outputUtoc);
+                            packageStatus = $"کانتینر IoStore کامل بازسازی و بررسی شد: {built.OutputUtoc} و {built.OutputUcas} ({built.ChunksReplaced} چانک). این خروجی جایگزین کامل کانتینر است، نه پچ کوچک.";
+                            break;
+                        }
+                        catch (Exception ex)
+                        {
+                            packageStatus = "بازسازی IoStore ممکن نشد: " + ex.Message;
+                        }
+                    }
+                }
+            }
+            else
+            {
+                packageStatus = "ابزارهای repak و retoc نسخه x64 هستند و روی ویندوز ۳۲ بیتی اجرا نمی‌شوند.";
+            }
+
             TranslationStatusText.Text =
-                $"{totalRows:N0} رشته ترجمه و {binaryResources:N0} رشته در فایل‌های باینری LOCRES بازنویسی شد. فایل‌های باینری در PatchFiles و TSVهای بازبینی در TranslatedLocres قرار دارند. فایل‌های اصلی بازی هنوز تغییر نکرده‌اند؛ ساخت و اعتبارسنجی بستهٔ PAK/IoStore مرحلهٔ بعدی است.";
+                $"{totalRows:N0} رشته ترجمه و {binaryResources:N0} رشته در فایل‌های باینری LOCRES بازنویسی شد. {packageStatus} فایل‌های اصلی بازی دست‌نخورده مانده‌اند؛ خروجی را قبل از نصب روی نسخهٔ پشتیبان آزمایش کن.";
             Process.Start(new ProcessStartInfo("explorer.exe", $"\"{_workspaceDirectory}\"")
                 { UseShellExecute = true });
             ShowPanel("Install");
