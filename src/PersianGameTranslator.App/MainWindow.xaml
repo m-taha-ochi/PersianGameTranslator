@@ -131,7 +131,8 @@
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="43*"/><ColumnDefinition Width="57*"/></Grid.ColumnDefinitions>
                                 <Image Grid.Column="0" Source="Assets/CyberpunkBanner.jpg" Stretch="UniformToFill" Margin="0,0,12,0"/>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
-                                    <TextBlock Text="شروع پروژه جدید" FontSize="25" FontWeight="Bold"/>
+                                    <TextBlock Text="مرحله ۱ از ۴" Foreground="#FFE0C8FF" FontWeight="SemiBold" FontSize="12"/>
+                                    <TextBlock Text="انتخاب بازی" FontSize="25" FontWeight="Bold" Margin="0,6,0,0"/>
                                     <TextBlock Text="فقط فایل اجرایی بازی را انتخاب کن؛ بقیه کارها با برنامه است." Foreground="#FFE2E9FF" Margin="0,9,0,20" TextAlignment="Right"/>
                                     <Button Content="انتخاب فایل EXE بازی   ▣   ❯" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" Padding="22,13" Click="SelectGameFolder_Click"/>
                                 </StackPanel>
