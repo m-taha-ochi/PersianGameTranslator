@@ -1,5 +1,5 @@
 #define MyAppName "PersianGameTranslator"
-#define MyAppVersion "1.0.0-preview"
+#define MyAppVersion "1.0.0"
 #define MyAppPublisher "PersianGameTranslator"
 #define MyAppExeName "PersianGameTranslator.exe"
 #ifndef AppArch
