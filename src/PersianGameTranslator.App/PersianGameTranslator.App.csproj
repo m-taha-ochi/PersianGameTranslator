@@ -11,6 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="Assets\\*.ttf" Condition="Exists('Assets\\Vazirmatn-Regular.ttf')" />
+    <Resource Include="Assets\\CyberpunkBanner.jpg" />
     <Content Include="Assets\\OFL.txt" Condition="Exists('Assets\\OFL.txt')" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
