@@ -2,6 +2,7 @@ using System.IO;
 using System.Text;
 using System.Windows;
 using Microsoft.Win32;
+using PersianGameTranslator.Core.Backups;
 using PersianGameTranslator.Core.Games;
 
 namespace PersianGameTranslator.App;
@@ -9,6 +10,7 @@ namespace PersianGameTranslator.App;
 public partial class MainWindow : Window
 {
     private readonly GameScanner _scanner = new();
+    private GameScanResult? _lastScan;
 
     public MainWindow() => InitializeComponent();
 
@@ -29,6 +31,7 @@ public partial class MainWindow : Window
         {
             IsEnabled = false;
             var result = await _scanner.ScanExecutableAsync(dialog.FileName);
+            _lastScan = result;
             var report = new StringBuilder()
                 .AppendLine($"فایل انتخاب‌شده: {Path.GetFileName(result.ExecutablePath)}")
                 .AppendLine($"موتور: {result.Engine}")
@@ -68,6 +71,7 @@ public partial class MainWindow : Window
                     report.AppendLine($"• {warning}");
             }
 
+            report.AppendLine().AppendLine("توجه: این نسخه هنوز ترجمه خودکار انجام نمی‌دهد؛ فایل‌های پیدا‌شده فقط برای مرحله آماده‌سازی هستند.");
             MessageBox.Show(report.ToString(), "گزارش بررسی بازی",
                 MessageBoxButton.OK, MessageBoxImage.Information);
         }
@@ -80,5 +84,112 @@ public partial class MainWindow : Window
         {
             IsEnabled = true;
         }
+    }
+
+    private async void CreateBackup_Click(object sender, RoutedEventArgs e)
+    {
+        if (_lastScan is null)
+        {
+            MessageBox.Show("اول بازی را اسکن کن تا فایل‌های قابل پشتیبان‌گیری مشخص شوند.",
+                "تهیه پشتیبان", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var files = _lastScan.TextCandidates
+            .Select(candidate => Path.GetFullPath(Path.Combine(_lastScan.RootPath, candidate.RelativePath)))
+            .Where(File.Exists)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+        if (files.Length == 0)
+        {
+            MessageBox.Show("فایل متنی قابل پشتیبان‌گیری پیدا نشد.", "تهیه پشتیبان",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        try
+        {
+            IsEnabled = false;
+            var backupDirectory = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "PersianGameTranslator", "Backups", Path.GetFileName(_lastScan.RootPath));
+            var backup = await new BackupService().CreateAsync(_lastScan.RootPath, files, backupDirectory);
+            MessageBox.Show($"پشتیبان با موفقیت ساخته شد.\n\nفایل‌ها: {backup.Files.Count:N0}\nمسیر:\n{backup.ArchivePath}",
+                "پشتیبان امن", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("ساخت پشتیبان ناموفق بود:\n" + ex.Message,
+                "خطای پشتیبان", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            IsEnabled = true;
+        }
+    }
+
+    private async void RestoreBackup_Click(object sender, RoutedEventArgs e)
+    {
+        var backupDialog = new OpenFileDialog
+        {
+            Title = "فایل پشتیبان را انتخاب کنید",
+            Filter = "PersianGameTranslator backup (*.zip)|*.zip",
+            CheckFileExists = true,
+            Multiselect = false
+        };
+        if (backupDialog.ShowDialog() != true) return;
+
+        var gameDialog = new OpenFileDialog
+        {
+            Title = "فایل EXE همان بازی را برای تعیین پوشه مقصد انتخاب کنید",
+            Filter = "Game executable (*.exe)|*.exe",
+            CheckFileExists = true,
+            Multiselect = false
+        };
+        if (gameDialog.ShowDialog() != true) return;
+
+        var root = FindInstallRoot(Path.GetDirectoryName(gameDialog.FileName)!);
+        var confirm = MessageBox.Show(
+            $"فایل‌های موجود در بکاپ در این پوشه بازگردانی می‌شوند:\n{root}\n\nفایل‌های فعلیِ هم‌نام جایگزین می‌شوند. ادامه می‌دهی؟",
+            "تأیید بازگردانی", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (confirm != MessageBoxResult.Yes) return;
+
+        try
+        {
+            IsEnabled = false;
+            var result = await new RestoreService().RestoreAsync(backupDialog.FileName, root);
+            MessageBox.Show($"بازگردانی کامل شد.\nتعداد فایل: {result.RestoredFiles:N0}",
+                "بازیابی پشتیبان", MessageBoxButton.OK, MessageBoxImage.Information);
+            _lastScan = null;
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("بازگردانی انجام نشد و فایل‌های قبلی تا حد امکان حفظ شدند:\n" + ex.Message,
+                "خطای بازیابی", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            IsEnabled = true;
+        }
+    }
+
+    private static string FindInstallRoot(string executableDirectory)
+    {
+        var current = new DirectoryInfo(executableDirectory);
+        for (var i = 0; current is not null && i < 5; i++, current = current.Parent)
+        {
+            if (current.Name.Equals("Win64", StringComparison.OrdinalIgnoreCase) ||
+                current.Name.Equals("Win32", StringComparison.OrdinalIgnoreCase))
+                return current.Parent?.Parent?.FullName ?? current.FullName;
+
+            if (Directory.Exists(Path.Combine(current.FullName, "Content")) ||
+                Directory.Exists(Path.Combine(current.FullName, "Engine")) ||
+                Directory.Exists(Path.Combine(current.FullName, "Data")) ||
+                Directory.Exists(Path.Combine(current.FullName, "www")) ||
+                Directory.Exists(Path.Combine(current.FullName, current.Name + "_Data")))
+                return current.FullName;
+        }
+        return executableDirectory;
     }
 }
