@@ -1,0 +1,13 @@
+<Window x:Class="PersianGameTranslator.App.ModelNameDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="مدل ترجمه محلی" Width="420" Height="190"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        FlowDirection="RightToLeft" Background="#FF111A2D" Foreground="White">
+    <StackPanel Margin="22">
+        <TextBlock Text="نام مدل نصب‌شده در Ollama" FontSize="16" FontWeight="SemiBold"/>
+        <TextBox x:Name="ModelBox" Text="qwen2.5:7b" Margin="0,12,0,14" Padding="8"/>
+        <TextBlock Text="نمونه: qwen2.5:7b — باید از قبل دانلود شده باشد." Foreground="#FFB8C2D8" TextWrapping="Wrap" Margin="0,0,0,12"/>
+        <Button Content="شروع ترجمه" Click="Ok_Click" HorizontalAlignment="Left" Padding="18,7"/>
+    </StackPanel>
+</Window>
