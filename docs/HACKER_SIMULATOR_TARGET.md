@@ -28,9 +28,9 @@ The Blueprint statement does not identify the Unreal Engine version and does not
 2. Inventory relevant files and record hashes. Identify PAK, UTOC, UCAS, LOCRES, LOCMETA, loose localization files, and their sizes.
 3. Inspect PAK footer/index metadata and IoStore headers read-only. An unencrypted PAK index does not prove all entries are extractable.
 4. Attempt CUE4Parse read-only enumeration against a copy or read-only access to the installed game. If a legitimate AES key is required and unavailable, stop and report NeedsKey; do not attempt to obtain or bypass it.
-5. Export supported LOCRES records with stable namespace/key/source values and preserve metadata needed for a future writer. Export other text resources only when encoding and structure are identified.
+5. Export supported LOCRES records with stable namespace/key/localized values and preserve the original binary plus metadata required by the writer. Export other text resources only when encoding and structure are identified.
 6. Build a reviewable Persian translation table. Preserve format placeholders, Blueprint/FText arguments, markup, escape sequences, IDs, and source keys. Do not translate code, identifiers, URLs, or simulated terminal syntax without context.
-7. Implement a version-matched LOCRES writer and, only if needed and supportable, a PAK/IoStore staging/rebuild path. Never write into the original installation during development.
+7. Use the version-matched LOCRES writer and the PAK/IoStore staging/rebuild path only when the source container can be inspected. Never write into the original installation during development.
 8. Validate by reopening generated resources, comparing key counts and placeholders, checking archive integrity, and launching an isolated game copy. Only then consider a user-facing installer patch.
 
 ## Persian-specific acceptance checks
@@ -43,7 +43,7 @@ The Blueprint statement does not identify the Unreal Engine version and does not
 
 ## Current repository capability boundary
 
-The current application has a read-only Unreal PAK/IoStore extraction foundation, LOCRES-to-TSV export, and an OpenAI-compatible semantic translator for exported TSV rows when `PGT_OPENAI_API_KEY` is configured. Translations are written to a separate review TSV. It still does not have a LOCRES writer, PAK/IoStore repacker, or a validated Hacker Simulator fixture. The review TSV is not installable into the game. The generic loose-text writer only applies supported standalone text files; it cannot inject TSV changes into packed Unreal resources.
+The current application now has a LOCRES v0-v3 binary writer that preserves original namespace/key hashes and source-string hashes, rebuilds the localized string table, and verifies the output by parsing it again. The Windows flow can create a separate patch PAK with repak when the source archive is readable, or rebuild a full IoStore container with retoc when its raw chunk manifest maps the translated resource unambiguously. These operations produce staged outputs and do not replace the installed game files. No real Hacker Simulator fixture has been supplied or validated yet. The generic loose-text writer only applies supported standalone text files; it cannot inject TSV changes into packed Unreal resources.
 
 Do not label this game as translatable/installed until the exact build passes the acceptance checks above.
 
