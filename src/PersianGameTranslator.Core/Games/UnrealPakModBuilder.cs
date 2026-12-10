@@ -26,6 +26,8 @@ public sealed class UnrealPakModBuilder
         var info = await RunAsync(repakExecutable, new[] { "info", Path.GetFullPath(sourcePak) }, cancellationToken, useGameKey: true);
         var version = ReadValue(info, "version");
         var mountPoint = ReadValue(info, "mount point");
+        if (ReadValue(info, "encrypted index").Equals("true", StringComparison.OrdinalIgnoreCase))
+            throw new NotSupportedException("The source PAK uses an encrypted index; this builder cannot preserve the game's index-encryption policy.");
         if (string.IsNullOrWhiteSpace(version) || !IsSupportedVersion(version))
             throw new NotSupportedException("repak returned an unknown PAK version: " + version);
         if (!IsSafeMountPoint(mountPoint))
