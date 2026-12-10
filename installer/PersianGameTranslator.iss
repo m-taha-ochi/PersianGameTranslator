@@ -27,10 +27,11 @@ SetupIconFile=..\src\PersianGameTranslator.App\Assets\PersianGameTranslator.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 #if AppArch == "win-x64"
 ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
 #else
 ArchitecturesAllowed=x86 x64compatible
+; The x86 build must stay in the 32-bit Program Files location even on 64-bit Windows.
 #endif
-ArchitecturesInstallIn64BitMode=x64compatible
 SetupLogging=yes
 CloseApplications=force
 RestartApplications=no
