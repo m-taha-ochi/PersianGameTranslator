@@ -30,8 +30,8 @@
                 <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <StackPanel>
                         <TextBlock Text="شروع یک پروژه جدید" FontSize="21" FontWeight="Bold"/>
-                        <TextBlock Text="بازی را شناسایی کن و وضعیت سازگاری آن را بررسی کن." Margin="0,8,0,18" Foreground="#FFE5E7F5"/>
-                        <Button Content="انتخاب پوشه بازی  ←" HorizontalAlignment="Right" Background="#FFF4F2FF" Foreground="#FF241B3D" Click="SelectGameFolder_Click"/>
+                        <TextBlock Text="فقط فایل اجرایی بازی را بده؛ موتور و فایل‌های متنیِ قابل‌خواندن را پیدا می‌کنیم." Margin="0,8,0,18" Foreground="#FFE5E7F5"/>
+                        <Button Content="انتخاب فایل EXE بازی  ←" HorizontalAlignment="Right" Background="#FFF4F2FF" Foreground="#FF241B3D" Click="SelectGameFolder_Click"/>
                     </StackPanel>
                     <TextBlock Grid.Column="1" Text="🎮" FontSize="54" VerticalAlignment="Center" Margin="22,0,8,0"/>
                 </Grid>
