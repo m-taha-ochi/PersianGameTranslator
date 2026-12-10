@@ -9,11 +9,14 @@ public sealed class UnrealPakPatchInstallerTests
     public async Task Install_CopiesPatchBesideSourceAndPreservesSourceArchive()
     {
         var root = Path.Combine(Path.GetTempPath(), "PGT-PakInstall-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(root);
+        var game = Path.Combine(root, "Game");
+        var workspace = Path.Combine(root, "Workspace");
+        Directory.CreateDirectory(game);
+        Directory.CreateDirectory(workspace);
         try
         {
-            var source = Path.Combine(root, "pakchunk0-Windows.pak");
-            var patch = Path.Combine(root, "Game_Persian_20261210_P.pak");
+            var source = Path.Combine(game, "pakchunk0-Windows.pak");
+            var patch = Path.Combine(workspace, "Game_Persian_20261210_P.pak");
             var sourceBytes = Enumerable.Range(0, 256).Select(i => (byte)i).ToArray();
             var patchBytes = Enumerable.Range(0, 512).Select(i => (byte)(255 - i % 256)).ToArray();
             await File.WriteAllBytesAsync(source, sourceBytes);
@@ -21,7 +24,7 @@ public sealed class UnrealPakPatchInstallerTests
 
             var installed = await new UnrealPakPatchInstaller().InstallAsync(source, patch);
 
-            Assert.Equal(Path.Combine(root, Path.GetFileName(patch)), installed);
+            Assert.Equal(Path.Combine(game, Path.GetFileName(patch)), installed);
             Assert.Equal(sourceBytes, await File.ReadAllBytesAsync(source));
             Assert.Equal(patchBytes, await File.ReadAllBytesAsync(installed));
         }
@@ -35,12 +38,15 @@ public sealed class UnrealPakPatchInstallerTests
     public async Task Install_RefusesToOverwriteExistingPatch()
     {
         var root = Path.Combine(Path.GetTempPath(), "PGT-PakInstall-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(root);
+        var game = Path.Combine(root, "Game");
+        var workspace = Path.Combine(root, "Workspace");
+        Directory.CreateDirectory(game);
+        Directory.CreateDirectory(workspace);
         try
         {
-            var source = Path.Combine(root, "pakchunk0-Windows.pak");
-            var patch = Path.Combine(root, "Game_Persian_20261210_P.pak");
-            var destination = Path.Combine(root, Path.GetFileName(patch));
+            var source = Path.Combine(game, "pakchunk0-Windows.pak");
+            var patch = Path.Combine(workspace, "Game_Persian_20261210_P.pak");
+            var destination = Path.Combine(game, Path.GetFileName(patch));
             await File.WriteAllBytesAsync(source, new byte[128]);
             await File.WriteAllBytesAsync(patch, new byte[128]);
             var sentinel = new byte[] { 1, 2, 3, 4 };
@@ -60,11 +66,14 @@ public sealed class UnrealPakPatchInstallerTests
     public async Task Install_RejectsNonPatchFilename()
     {
         var root = Path.Combine(Path.GetTempPath(), "PGT-PakInstall-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(root);
+        var game = Path.Combine(root, "Game");
+        var workspace = Path.Combine(root, "Workspace");
+        Directory.CreateDirectory(game);
+        Directory.CreateDirectory(workspace);
         try
         {
-            var source = Path.Combine(root, "base.pak");
-            var patch = Path.Combine(root, "translated.pak");
+            var source = Path.Combine(game, "base.pak");
+            var patch = Path.Combine(workspace, "translated.pak");
             await File.WriteAllBytesAsync(source, new byte[128]);
             await File.WriteAllBytesAsync(patch, new byte[128]);
             await Assert.ThrowsAsync<InvalidDataException>(() =>
