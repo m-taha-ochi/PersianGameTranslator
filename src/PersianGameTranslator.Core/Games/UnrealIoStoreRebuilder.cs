@@ -88,7 +88,7 @@ public sealed class UnrealIoStoreRebuilder
     }
 
     private static string NormalizeVirtualPath(string path) =>
-        path.Replace('\\\\', '/').TrimStart('/').Replace("../../../", string.Empty, StringComparison.Ordinal);
+        path.Replace('\\', '/').TrimStart('/').Replace("../../../", string.Empty, StringComparison.Ordinal);
 
     private static async Task RunAsync(string executable, IEnumerable<string> arguments, CancellationToken token)
     {
