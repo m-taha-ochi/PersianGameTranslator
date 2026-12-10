@@ -306,6 +306,8 @@ jobs:
           if (-not $signTool) { throw 'Windows SDK signtool.exe was not found.' }
           $targets = @(
             'publish\PersianGameTranslator.exe',
+            'publish\Tools\repak.exe',
+            'publish\Tools\retoc.exe',
             'installer-output\PersianGameTranslator-Setup-${{ matrix.rid }}.exe'
           )
           foreach ($target in $targets) {
