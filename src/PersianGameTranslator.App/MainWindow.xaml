@@ -1,8 +1,8 @@
 <Window x:Class="PersianGameTranslator.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="PersianGameTranslator" Width="1500" Height="920"
-        MinWidth="1180" MinHeight="760" WindowStartupLocation="CenterScreen"
+        Title="PersianGameTranslator" Width="1480" Height="900"
+        MinWidth="1120" MinHeight="720" WindowStartupLocation="CenterScreen"
         WindowStyle="None" ResizeMode="CanResize"
         Background="#FF080D1C" Foreground="#FFF4F3FF"
         FlowDirection="RightToLeft" FontFamily="./Assets/#Vazirmatn"
@@ -21,130 +21,257 @@
             <Setter Property="Background" Value="#FF202B49"/>
             <Setter Property="BorderBrush" Value="#FF29375F"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="15,11"/>
+            <Setter Property="Padding" Value="18,12"/>
             <Setter Property="FontFamily" Value="./Assets/#Vazirmatn"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Root" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="11" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="Root" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
                         </Border>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Root" Property="Opacity" Value="0.86"/></Trigger>
-                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Root" Property="Opacity" Value="0.72"/></Trigger>
-                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Root" Property="Opacity" Value="0.45"/></Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Root" Property="Opacity" Value=".86"/></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Root" Property="Opacity" Value=".72"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Root" Property="Opacity" Value=".4"/></Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
+        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="{StaticResource Accent}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="23"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#FFF5F4FF"/>
+        </Style>
+        <Style x:Key="BodyText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
     </Window.Resources>
-    <Border Margin="14" BorderBrush="#FF5965B4" BorderThickness="1.5" CornerRadius="18" Background="#FF080D1C"><Grid ClipToBounds="True">
-        <Grid.RowDefinitions><RowDefinition Height="58"/><RowDefinition Height="*"/><RowDefinition Height="42"/></Grid.RowDefinitions>
-        <Border Grid.Row="0" Background="#FF11182D" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="15,15,0,0" Padding="18,7">
-            <DockPanel LastChildFill="True" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
-                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center" FlowDirection="LeftToRight">
-                    <Button Content="×" Width="42" Padding="0" Background="Transparent" BorderThickness="0" Click="CloseWindow_Click"/>
-                    <Button Content="□" Width="42" Padding="0" Background="Transparent" BorderThickness="0" Click="MaximizeWindow_Click"/>
-                    <Button Content="—" Width="42" Padding="0" Background="Transparent" BorderThickness="0" Click="MinimizeWindow_Click"/>
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
-                    <Border Width="38" Height="38" CornerRadius="12" Background="{StaticResource Accent}" Margin="0,0,0,0">
-                        <Viewbox Margin="6"><Canvas Width="64" Height="48">
-                            <Path Fill="White" Data="M17,7 L8,11 2,31 Q0,40 8,42 L19,34 45,34 56,42 Q64,40 62,31 L56,11 47,7 38,15 26,15 Z"/>
-                            <Path Stroke="#FF5439B8" StrokeThickness="4" StrokeStartLineCap="Round" Data="M15,19 L15,29 M10,24 L20,24"/>
-                            <Ellipse Canvas.Left="41" Canvas.Top="19" Width="5" Height="5" Fill="#FF38BDF8"/><Ellipse Canvas.Left="50" Canvas.Top="27" Width="5" Height="5" Fill="#FF38BDF8"/>
-                        </Canvas></Viewbox>
-                    </Border>
-                    <TextBlock Text="PersianGameTranslator" FontSize="17" FontWeight="Bold" VerticalAlignment="Center" Margin="12,0,0,0"/>
-                    <Border Background="#FF28244C" BorderBrush="#FF6651B8" BorderThickness="1" CornerRadius="12" Padding="9,3" Margin="12,0,0,0"><TextBlock Text="1.0" Foreground="#FFD4C8FF" FontSize="12"/></Border>
-                </StackPanel>
-                <TextBlock Text="ترجمه بازی‌ها به زبان فارسی" Foreground="{StaticResource Muted}" VerticalAlignment="Center" HorizontalAlignment="Left"/>
-            </DockPanel>
-        </Border>
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions><ColumnDefinition Width="250"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-            <Border Grid.Column="0" Background="#FF111A32" BorderBrush="{StaticResource Line}" BorderThickness="1,0,1,1" CornerRadius="0,0,0,15" Padding="18">
-                <DockPanel>
-                    <StackPanel DockPanel.Dock="Top">
-                        <Viewbox Height="112" Margin="0,12,0,10"><Canvas Width="160" Height="115">
-                            <Ellipse Canvas.Left="17" Canvas.Top="8" Width="126" Height="90" Stroke="#FF854BFF" StrokeThickness="5" Opacity=".8"/>
-                            <Path Fill="#FFB5D9FF" Data="M47,26 L26,34 16,68 Q13,83 27,86 L48,72 112,72 133,86 Q147,83 144,68 L134,34 113,26 94,40 66,40 Z"/>
-                            <Path Fill="#FF286FE7" Data="M47,26 L26,34 16,68 Q13,83 27,86 L48,72 112,72 133,86 Q147,83 144,68 L134,34 113,26 94,40 66,40 Z" Opacity=".55"/>
-                            <Path Stroke="#FF4B38B7" StrokeThickness="6" StrokeStartLineCap="Round" Data="M49,46 L49,66 M39,56 L59,56"/>
-                            <Ellipse Canvas.Left="98" Canvas.Top="43" Width="8" Height="8" Fill="#FF36C6FF"/><Ellipse Canvas.Left="112" Canvas.Top="55" Width="8" Height="8" Fill="#FF36C6FF"/>
-                        </Canvas></Viewbox>
-                        <TextBlock Text="PersianGameTranslator" FontSize="17" FontWeight="Bold" TextAlignment="Center"/>
-                        <TextBlock Text="Translate • Play • Enjoy" Foreground="{StaticResource Muted}" FontSize="12" TextAlignment="Center" Margin="0,6,0,28"/>
-                        <Button Content="⌂   خانه" Background="{StaticResource Accent}" HorizontalContentAlignment="Right" Margin="0,0,0,9"/>
-                        <Button Content="▣   استخراج فایل‌ها" HorizontalContentAlignment="Right" Click="ExtractPak_Click" Margin="0,0,0,9"/>
-                        <Button Content="✎   ترجمه و ویرایش" HorizontalContentAlignment="Right" Click="PersianTools_Click" Margin="0,0,0,9"/>
-                        <Button Content="⬡   اعمال تغییرات" HorizontalContentAlignment="Right" Click="ApplyChanges_Click" Margin="0,0,0,9"/>
-                        <Button Content="⚙   تنظیمات" HorizontalContentAlignment="Right" Margin="0,0,0,9"/>
-                        <Button Content="ⓘ   درباره برنامه" HorizontalContentAlignment="Right" Margin="0,0,0,9"/>
+    <Border Margin="12" BorderBrush="#FF5965B4" BorderThickness="1.5" CornerRadius="20" Background="#FF080D1C">
+        <Grid ClipToBounds="True">
+            <Grid.RowDefinitions><RowDefinition Height="58"/><RowDefinition Height="*"/><RowDefinition Height="38"/></Grid.RowDefinitions>
+            <Border Grid.Row="0" Background="#FF11182D" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="17,17,0,0" Padding="16,6">
+                <DockPanel LastChildFill="True" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center" FlowDirection="LeftToRight">
+                        <Button Content="×" Width="40" Padding="0" Background="Transparent" BorderThickness="0" Click="CloseWindow_Click"/>
+                        <Button Content="□" Width="40" Padding="0" Background="Transparent" BorderThickness="0" Click="MaximizeWindow_Click"/>
+                        <Button Content="—" Width="40" Padding="0" Background="Transparent" BorderThickness="0" Click="MinimizeWindow_Click"/>
                     </StackPanel>
-                    <StackPanel DockPanel.Dock="Bottom" Margin="0,20,0,4">
-                        <TextBlock Text="●  آماده به کار" Foreground="#FF45DB91" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                        <TextBlock Text="نسخه 1.0.0" Foreground="{StaticResource Muted}" FontSize="12" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                        <Viewbox Width="34" Height="34">
+                            <Canvas Width="100" Height="80">
+                                <Ellipse Canvas.Left="8" Canvas.Top="7" Width="84" Height="64" Stroke="#FF9A63FF" StrokeThickness="4" RenderTransformOrigin=".5,.5"><Ellipse.RenderTransform><RotateTransform Angle="-18"/></Ellipse.RenderTransform></Ellipse>
+                                <Ellipse Canvas.Left="20" Canvas.Top="18" Width="60" Height="42" Stroke="#FF39C8FF" StrokeThickness="2" Opacity=".8"/>
+                                <Path Fill="#FFE7E9FF" Data="M29,22 L18,27 10,49 Q7,60 18,61 L32,51 68,51 82,61 Q93,60 90,49 L82,27 71,22 60,31 40,31 Z"/>
+                                <Path Stroke="#FF5636B9" StrokeThickness="5" StrokeStartLineCap="Round" Data="M30,34 L30,46 M24,40 L36,40"/>
+                                <Ellipse Canvas.Left="62" Canvas.Top="34" Width="5" Height="5" Fill="#FF39D8FF"/><Ellipse Canvas.Left="71" Canvas.Top="42" Width="5" Height="5" Fill="#FF39D8FF"/>
+                            </Canvas>
+                        </Viewbox>
+                        <TextBlock Text="PersianGameTranslator" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                        <Border Background="#FF28244C" BorderBrush="#FF6651B8" BorderThickness="1" CornerRadius="10" Padding="9,3" Margin="12,0,0,0"><TextBlock Text="v1.0" Foreground="#FFD4C8FF" FontSize="11"/></Border>
                     </StackPanel>
+                    <TextBlock Text="ترجمه بازی‌ها به زبان فارسی" Foreground="{StaticResource Muted}" VerticalAlignment="Center" HorizontalAlignment="Left"/>
                 </DockPanel>
             </Border>
-            <Grid Grid.Column="1" Margin="24,20,10,16" SnapsToDevicePixels="True">
-                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="245"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                <Grid Grid.Row="0" Margin="0,4,0,24">
- <Grid.ColumnDefinitions><ColumnDefinition Width="1.2*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
- <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-  <Viewbox Width="78" Height="72" Margin="0,0,13,0"><Canvas Width="160" Height="115"><Ellipse Canvas.Left="17" Canvas.Top="8" Width="126" Height="90" Stroke="#FF854BFF" StrokeThickness="5"/><Path Fill="#FFB5D9FF" Data="M47,26 L26,34 16,68 Q13,83 27,86 L48,72 112,72 133,86 Q147,83 144,68 L134,34 113,26 94,40 66,40 Z"/><Path Stroke="#FF4B38B7" StrokeThickness="6" Data="M49,46 L49,66 M39,56 L59,56"/><Ellipse Canvas.Left="98" Canvas.Top="43" Width="8" Height="8" Fill="#FF36C6FF"/><Ellipse Canvas.Left="112" Canvas.Top="55" Width="8" Height="8" Fill="#FF36C6FF"/></Canvas></Viewbox>
-  <Border Width="2" Height="72" Background="#FF9B4DFF" Margin="0,0,14,0"/>
-  <StackPanel VerticalAlignment="Center"><TextBlock FontSize="27" FontWeight="Bold"><Run Text="PersianGame"/><Run Text="Translator" Foreground="#FF9B70FF"/></TextBlock><TextBlock Text="ترجمه حرفه‌ای بازی‌ها به زبان فارسی" FontSize="17" Foreground="#FFAAB5D4" Margin="0,4,0,0"/></StackPanel>
- </StackPanel>
- <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right"><TextBlock Text="سلام! آماده فارسی‌سازی بازی‌هات هستی؟" FontSize="22" FontWeight="Bold"/><TextBlock Text="با چند کلیک، بازی مورد علاقه‌ات را به زبان فارسی تجربه کن." Foreground="{StaticResource Muted}" FontSize="14" Margin="0,8,0,0"/></StackPanel>
-</Grid>
-                <Border Grid.Row="1" CornerRadius="20" BorderBrush="#FF5265D4" BorderThickness="1" ClipToBounds="True">
-                    <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FF103F7B" Offset="0"/><GradientStop Color="#FF263FC1" Offset=".55"/><GradientStop Color="#FF7028B5" Offset="1"/></LinearGradientBrush></Border.Background>
-                    <Grid Margin="25,16,24,16" FlowDirection="LeftToRight">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="43*"/><ColumnDefinition Width="57*"/></Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right" FlowDirection="RightToLeft">
-                            <TextBlock Text="شروع به پروژه جدید" FontSize="26" FontWeight="Bold"/>
-                            <TextBlock Text="با انتخاب بازی یا پوشه، فرآیند ترجمه را آغاز کنید." Foreground="#FFE2E9FF" Margin="0,8,0,22" HorizontalAlignment="Right"/>
-                            <Button Content="انتخاب فایل EXE یا پوشه   ▣   ❯" HorizontalAlignment="Right" Background="{StaticResource Accent}" Padding="24,13" FontWeight="Bold" Click="SelectGameFolder_Click"/>
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="238"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Background="#FF111A32" BorderBrush="{StaticResource Line}" BorderThickness="1,0,1,1" CornerRadius="0,0,0,16" Padding="17">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Top">
+                            <Viewbox Height="112" Margin="0,7,0,8">
+                                <Canvas Width="160" Height="115">
+                                    <Ellipse Canvas.Left="17" Canvas.Top="8" Width="126" Height="90" Stroke="#FF854BFF" StrokeThickness="5" RenderTransformOrigin=".5,.5"><Ellipse.RenderTransform><RotateTransform Angle="-17"/></Ellipse.RenderTransform></Ellipse>
+                                    <Ellipse Canvas.Left="27" Canvas.Top="17" Width="106" Height="73" Stroke="#FF38BDF8" StrokeThickness="2" Opacity=".75"/>
+                                    <Path Fill="#FFB5D9FF" Data="M47,26 L26,34 16,68 Q13,83 27,86 L48,72 112,72 133,86 Q147,83 144,68 L134,34 113,26 94,40 66,40 Z"/>
+                                    <Path Stroke="#FF4B38B7" StrokeThickness="6" StrokeStartLineCap="Round" Data="M49,46 L49,66 M39,56 L59,56"/>
+                                    <Ellipse Canvas.Left="98" Canvas.Top="43" Width="8" Height="8" Fill="#FF36C6FF"/><Ellipse Canvas.Left="112" Canvas.Top="55" Width="8" Height="8" Fill="#FF36C6FF"/>
+                                </Canvas>
+                            </Viewbox>
+                            <TextBlock Text="PersianGameTranslator" FontSize="16" FontWeight="Bold" TextAlignment="Center"/>
+                            <TextBlock Text="Translate • Play • Enjoy" Foreground="{StaticResource Muted}" FontSize="11" TextAlignment="Center" Margin="0,5,0,24"/>
+                            <Button Content="⌂   خانه" Background="{StaticResource Accent}" HorizontalContentAlignment="Right" Margin="0,0,0,9" Click="Home_Click"/>
+                            <Button Content="⚙   تنظیمات" HorizontalContentAlignment="Right" Margin="0,0,0,9" Click="Settings_Click"/>
+                            <Button Content="ⓘ   درباره برنامه" HorizontalContentAlignment="Right" Margin="0,0,0,9" Click="About_Click"/>
                         </StackPanel>
-                        <Image Grid.Column="0" Source="Assets/CyberpunkBanner.jpg" Width="420" Height="245" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" SnapsToDevicePixels="True"/>
+                        <StackPanel DockPanel.Dock="Bottom" Margin="0,18,0,3">
+                            <TextBlock Text="●  آماده به کار" Foreground="#FF45DB91" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                            <TextBlock Text="نسخه 1.0.0" Foreground="{StaticResource Muted}" FontSize="11" HorizontalAlignment="Center" Margin="0,7,0,0"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Grid Grid.Column="1" Margin="24,18,18,15">
+                    <Grid x:Name="HomePanel" Visibility="Visible">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="230"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                        <Grid Grid.Row="0" Margin="0,4,0,20">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Width="3" Height="64" Background="#FF9B4DFF" Margin="0,0,13,0"/>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock FontSize="25" FontWeight="Bold"><Run Text="PersianGame"/><Run Text="Translator" Foreground="#FF9B70FF"/></TextBlock>
+                                    <TextBlock Text="ترجمه حرفه‌ای بازی‌ها به زبان فارسی" FontSize="15" Foreground="#FFAAB5D4" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                <TextBlock Text="بازی‌ات را فارسی تجربه کن!" FontSize="21" FontWeight="Bold"/>
+                                <TextBlock Text="چهار مرحله ساده، بدون تنظیمات فنی پیچیده." Foreground="{StaticResource Muted}" Margin="0,7,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                        <Border Grid.Row="1" CornerRadius="19" BorderBrush="#FF5265D4" BorderThickness="1" ClipToBounds="True">
+                            <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FF103F7B" Offset="0"/><GradientStop Color="#FF263FC1" Offset=".55"/><GradientStop Color="#FF7028B5" Offset="1"/></LinearGradientBrush></Border.Background>
+                            <Grid Margin="24,14">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="43*"/><ColumnDefinition Width="57*"/></Grid.ColumnDefinitions>
+                                <Image Grid.Column="0" Source="Assets/CyberpunkBanner.jpg" Stretch="UniformToFill" Margin="0,0,12,0"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                    <TextBlock Text="شروع پروژه جدید" FontSize="25" FontWeight="Bold"/>
+                                    <TextBlock Text="فقط فایل اجرایی بازی را انتخاب کن؛ بقیه کارها با برنامه است." Foreground="#FFE2E9FF" Margin="0,9,0,20" TextAlignment="Right"/>
+                                    <Button Content="انتخاب فایل EXE بازی   ▣   ❯" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" Padding="22,13" Click="SelectGameFolder_Click"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        <Grid Grid.Row="2" Margin="0,18,0,13">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="15" Padding="15" Margin="0,0,8,0">
+                                <StackPanel>
+                                    <TextBlock Text="آخرین اخبار" FontSize="16" FontWeight="Bold"/>
+                                    <TextBlock x:Name="NewsText" Text="هنوز خبری منتشر نشده است." Foreground="{StaticResource Muted}" Margin="0,9,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="1" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="15" Padding="15" Margin="8,0,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="وضعیت برنامه" FontSize="16" FontWeight="Bold"/>
+                                    <TextBlock Text="آماده برای شروع" Foreground="#FF42D98C" FontSize="17" FontWeight="Bold" Margin="0,9,0,0"/>
+                                    <TextBlock Text="ترجمه و نصب فقط پس از موفقیت هر مرحله فعال می‌شود." Foreground="{StaticResource Muted}" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <Grid Grid.Row="3">
+                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                            <TextBlock Text="قابلیت‌های اصلی" FontSize="17" FontWeight="Bold" Margin="0,0,0,10"/>
+                            <UniformGrid Grid.Row="1" Columns="5">
+                                <Border Background="{StaticResource Panel2}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="13" Padding="12" Margin="0,0,7,0"><StackPanel><TextBlock Text="⚡" Foreground="#FFFFB64A" FontSize="23" TextAlignment="Center"/><TextBlock Text="استخراج هوشمند" FontWeight="SemiBold" Margin="0,7,0,0" TextAlignment="Center"/><TextBlock Text="منابع قابل پشتیبانی" Foreground="{StaticResource Muted}" FontSize="11" TextAlignment="Center"/></StackPanel></Border>
+                                <Border Background="{StaticResource Panel2}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="13" Padding="12" Margin="3,0"><StackPanel><TextBlock Text="✎" Foreground="#FF9B68FF" FontSize="23" TextAlignment="Center"/><TextBlock Text="ترجمه فارسی" FontWeight="SemiBold" Margin="0,7,0,0" TextAlignment="Center"/><TextBlock Text="متن و دیالوگ" Foreground="{StaticResource Muted}" FontSize="11" TextAlignment="Center"/></StackPanel></Border>
+                                <Border Background="{StaticResource Panel2}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="13" Padding="12" Margin="3,0"><StackPanel><TextBlock Text="◉" Foreground="#FF39B9FF" FontSize="23" TextAlignment="Center"/><TextBlock Text="موتورهای متنوع" FontWeight="SemiBold" Margin="0,7,0,0" TextAlignment="Center"/><TextBlock Text="تشخیص خودکار داخلی" Foreground="{StaticResource Muted}" FontSize="11" TextAlignment="Center"/></StackPanel></Border>
+                                <Border Background="{StaticResource Panel2}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="13" Padding="12" Margin="3,0"><StackPanel><TextBlock Text="✓" Foreground="#FF42D98C" FontSize="23" TextAlignment="Center"/><TextBlock Text="پشتیبان امن" FontWeight="SemiBold" Margin="0,7,0,0" TextAlignment="Center"/><TextBlock Text="امکان بازیابی" Foreground="{StaticResource Muted}" FontSize="11" TextAlignment="Center"/></StackPanel></Border>
+                                <Border Background="{StaticResource Panel2}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="13" Padding="12" Margin="3,0,0,0"><StackPanel><TextBlock Text="◈" Foreground="#FF56B8FF" FontSize="23" TextAlignment="Center"/><TextBlock Text="رابط فارسی" FontWeight="SemiBold" Margin="0,7,0,0" TextAlignment="Center"/><TextBlock Text="ساده و یکپارچه" Foreground="{StaticResource Muted}" FontSize="11" TextAlignment="Center"/></StackPanel></Border>
+                            </UniformGrid>
+                        </Grid>
                     </Grid>
-                </Border>
-                <Grid Grid.Row="2" Margin="0,24,0,14">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                    <Border Grid.Column="0" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="17" Padding="16" Margin="0,0,10,0"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions><DockPanel Grid.Row="0"><TextBlock Text="◖" Foreground="#FF9B70FF" FontSize="23" DockPanel.Dock="Right" Margin="0,0,8,0"/><TextBlock Text="آخرین اخبار" FontSize="17" FontWeight="Bold" VerticalAlignment="Center"/></DockPanel><Border Grid.Row="1" Background="#FF10172F" BorderBrush="#FF27365E" BorderThickness="1" CornerRadius="13" Padding="15" Margin="0,12,0,0"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Border Background="#FF963BE6" CornerRadius="6" Padding="9,4" VerticalAlignment="Top"><TextBlock Text="جدید" FontSize="11" FontWeight="Bold"/></Border><StackPanel Grid.Column="1" Margin="12,0,0,0"><TextBlock Text="نسخه 1.1.0 منتشر شد!" FontSize="15" FontWeight="Bold" HorizontalAlignment="Right"/><TextBlock x:Name="NewsText" Text="رفع باگ‌ها و بهبود عملکرد موتور Unreal." Foreground="{StaticResource Muted}" Margin="0,8,0,0" TextWrapping="Wrap" HorizontalAlignment="Right"/><TextBlock Text="←  مشاهده جزئیات" Foreground="#FF8199FF" Margin="0,12,0,0" HorizontalAlignment="Right"/></StackPanel></Grid></Border></Grid></Border>
-                    <Border Grid.Column="1" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="17" Padding="16" Margin="10,0,0,0"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions><DockPanel Grid.Row="0"><TextBlock Text="⌁" Foreground="#FF35C9FF" FontSize="23" DockPanel.Dock="Right" Margin="0,0,8,0"/><TextBlock Text="وضعیت سیستم" FontSize="17" FontWeight="Bold" VerticalAlignment="Center"/></DockPanel><Border Grid.Row="1" Background="#FF10172F" BorderBrush="#FF27365E" BorderThickness="1" CornerRadius="13" Padding="18" Margin="0,12,0,0"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="✓" Foreground="#FF42E69A" FontSize="48" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,18,0"/><StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="همه چیز آماده است!" Foreground="#FF42D98C" FontSize="17" FontWeight="Bold" HorizontalAlignment="Right"/><TextBlock Text="برنامه آماده به کار می‌باشد." Foreground="{StaticResource Muted}" Margin="0,7,0,0" HorizontalAlignment="Right"/></StackPanel></Grid></Border></Grid></Border>
-                </Grid>
-                <Grid Grid.Row="3">
-                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                    <DockPanel Margin="0,0,0,12"><TextBlock Text="☆" Foreground="#FFFFC65C" FontSize="22" DockPanel.Dock="Right" Margin="0,0,8,0"/><TextBlock Text="قابلیت‌های اصلی" FontSize="18" FontWeight="Bold"/></DockPanel>
-                    <UniformGrid Grid.Row="1" Columns="5" Rows="1">
-                        <Border Background="{StaticResource Panel2}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="15" Padding="17" Margin="0,0,8,8"><StackPanel><TextBlock Text="⚡" Foreground="#FFFFB64A" FontSize="25"/><TextBlock Text="استخراج هوشمند فایل‌ها" FontWeight="SemiBold" Margin="0,8,0,4" TextAlignment="Center"/><TextBlock Text="شناسایی منابع متنی بازی" Foreground="{StaticResource Muted}" FontSize="12" TextAlignment="Center"/></StackPanel></Border>
-                        <Border Background="{StaticResource Panel2}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="15" Padding="17" Margin="4,0,4,8"><StackPanel><TextBlock Text="⚙" Foreground="#FF9B68FF" FontSize="25"/><TextBlock Text="ویرایش پیشرفته" FontWeight="SemiBold" Margin="0,8,0,4" TextAlignment="Center"/><TextBlock Text="و واژه‌نامه" Foreground="{StaticResource Muted}" FontSize="12" TextAlignment="Center"/></StackPanel></Border>
-                        <Border Background="{StaticResource Panel2}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="15" Padding="17" Margin="8,0,0,8"><StackPanel><TextBlock Text="▰" Foreground="#FF39B9FF" FontSize="25"/><TextBlock Text="پشتیبانی از" FontWeight="SemiBold" Margin="0,8,0,2" TextAlignment="Center"/><TextBlock Text="موتورهای مختلف" Foreground="{StaticResource Muted}" FontSize="12" TextAlignment="Center"/></StackPanel></Border>
-                        <Border Background="{StaticResource Panel2}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="15" Padding="17" Margin="0,0,8,0"><StackPanel><TextBlock Text="✓" Foreground="#FF42D98C" FontSize="25"/><TextBlock Text="ترجمه آفلاین" FontWeight="SemiBold" Margin="0,8,0,2" TextAlignment="Center"/><TextBlock Text="و سریع" Foreground="{StaticResource Muted}" FontSize="12" TextAlignment="Center"/></StackPanel></Border>
-                        <Border Background="{StaticResource Panel2}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="15" Padding="17" Margin="4,0,4,0"><StackPanel><TextBlock Text="◈" Foreground="#FF56B8FF" FontSize="25"/><TextBlock Text="حفظ" FontWeight="SemiBold" Margin="0,8,0,2" TextAlignment="Center"/><TextBlock Text="متغیرها" Foreground="{StaticResource Muted}" FontSize="12" TextAlignment="Center"/></StackPanel></Border>
-                        
-                    </UniformGrid>
-                </Grid>
-                <Border x:Name="UpdateNotice" Grid.RowSpan="4" HorizontalAlignment="Right" VerticalAlignment="Top" Width="370" Margin="0,0,0,0" Background="#FF191B3D" BorderBrush="#FF8A61F4" BorderThickness="1.5" CornerRadius="16" Padding="18" Visibility="Collapsed">
-                    <StackPanel>
-                        <TextBlock Text="🔔  به‌روزرسانی جدید در دسترس است!" FontWeight="Bold" FontSize="16"/>
-                        <TextBlock x:Name="UpdateVersionText" Text="نسخه جدید منتشر شده است." Foreground="{StaticResource Muted}" Margin="0,9,0,14" TextWrapping="Wrap"/>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                            <Button Content="بعداً" Click="DismissUpdate_Click" Margin="0,0,8,0" Padding="18,8"/>
-                            <Button Content="مشاهده تغییرات" Background="{StaticResource Accent}" Click="OpenUpdate_Click" Padding="18,8"/>
+                    <Grid x:Name="ExtractPanel" Visibility="Collapsed">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0">
+                            <TextBlock Text="مرحله ۲ از ۴" Foreground="#FF9B70FF" FontWeight="SemiBold"/>
+                            <TextBlock Text="استخراج فایل‌ها" Style="{StaticResource SectionTitle}" Margin="0,7,0,0"/>
+                            <TextBlock Text="منابع و متن‌های قابل پشتیبانی بازی به‌صورت خودکار بررسی و استخراج می‌شوند." Style="{StaticResource BodyText}" Margin="0,8,0,0"/>
                         </StackPanel>
-                    </StackPanel>
-                </Border>
+                        <Border Grid.Row="1" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="16" Padding="20" Margin="0,25,0,18">
+                            <StackPanel>
+                                <TextBlock x:Name="SelectedGameText" Text="بازی انتخاب‌شده: —" FontWeight="SemiBold" FontSize="16"/>
+                                <TextBlock x:Name="ExtractStatusText" Text="برای شروع استخراج، دکمه زیر را بزن." Style="{StaticResource BodyText}" Margin="0,10,0,0"/>
+                                <ProgressBar x:Name="ExtractProgress" Height="10" Minimum="0" Maximum="100" Value="0" Margin="0,17,0,0"/>
+                                <TextBlock x:Name="ExtractPercentText" Text="۰٪" Foreground="#FF9B70FF" FontWeight="Bold" Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Row="2" Background="{StaticResource Panel2}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="16" Padding="18">
+                            <StackPanel>
+                                <TextBlock Text="نتیجه استخراج" FontSize="16" FontWeight="Bold"/>
+                                <TextBlock x:Name="ExtractSummaryText" Text="هنوز استخراجی انجام نشده است." Style="{StaticResource BodyText}" Margin="0,12,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,18,0,0">
+                            <Button Content="بازگشت" Click="Back_Click" Margin="0,0,10,0"/>
+                            <Button x:Name="ExtractButton" Content="استخراج" Style="{StaticResource PrimaryButton}" Click="ExtractPak_Click"/>
+                        </StackPanel>
+                    </Grid>
+                    <Grid x:Name="TranslatePanel" Visibility="Collapsed">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="مرحله ۳ از ۴" Foreground="#FF9B70FF" FontWeight="SemiBold"/>
+                            <TextBlock Text="ترجمه متن‌ها و دیالوگ‌ها" Style="{StaticResource SectionTitle}" Margin="0,7,0,0"/>
+                            <TextBlock Text="متن‌های استخراج‌شده برای ترجمه آماده می‌شوند؛ ساختار، متغیرها و نشانه‌های بازی باید حفظ شوند." Style="{StaticResource BodyText}" Margin="0,8,0,0"/>
+                        </StackPanel>
+                        <Border Grid.Row="1" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="16" Padding="22" Margin="0,25,0,20">
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="موتور ترجمه" FontSize="17" FontWeight="Bold"/>
+                                <TextBlock x:Name="TranslationStatusText" Text="هنوز فایل قابل ترجمه‌ای آماده نشده است." Style="{StaticResource BodyText}" Margin="0,10,0,20"/>
+                                <ProgressBar x:Name="TranslateProgress" Height="10" Minimum="0" Maximum="100" Value="0"/>
+                                <TextBlock x:Name="TranslatePercentText" Text="۰٪" Foreground="#FF9B70FF" FontWeight="Bold" Margin="0,8,0,18"/>
+                                <TextBlock Text="هیچ ترجمه ناقص یا تأییدنشده‌ای به‌عنوان ترجمه موفق ثبت نمی‌شود." Foreground="#FFB8C6E8" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Left">
+                            <Button Content="بازگشت" Click="Back_Click" Margin="0,0,10,0"/>
+                            <Button x:Name="TranslateButton" Content="ترجمه" Style="{StaticResource PrimaryButton}" Click="Translate_Click"/>
+                        </StackPanel>
+                    </Grid>
+                    <Grid x:Name="InstallPanel" Visibility="Collapsed">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="مرحله ۴ از ۴" Foreground="#FF9B70FF" FontWeight="SemiBold"/>
+                            <TextBlock Text="نصب ترجمه" Style="{StaticResource SectionTitle}" Margin="0,7,0,0"/>
+                            <TextBlock Text="پیش از هر تغییری، نسخه پشتیبان قابل بازیابی ساخته و صحت آن بررسی می‌شود." Style="{StaticResource BodyText}" Margin="0,8,0,0"/>
+                        </StackPanel>
+                        <Border Grid.Row="1" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="16" Padding="22" Margin="0,25,0,20">
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="محافظت از فایل‌های اصلی بازی" FontSize="18" FontWeight="Bold"/>
+                                <TextBlock x:Name="InstallStatusText" Text="پس از آماده‌شدن ترجمه، نصب از این بخش انجام می‌شود." Style="{StaticResource BodyText}" Margin="0,12,0,20"/>
+                                <ProgressBar x:Name="InstallProgress" Height="10" Minimum="0" Maximum="100" Value="0"/>
+                                <TextBlock x:Name="InstallPercentText" Text="۰٪" Foreground="#FF9B70FF" FontWeight="Bold" Margin="0,8,0,18"/>
+                                <TextBlock Text="در صورت شکست هر مرحله، نصب متوقف می‌شود و فایل‌های اصلی بدون تأیید بکاپ دست‌کاری نمی‌شوند." Foreground="#FFB8C6E8" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Left">
+                            <Button Content="بازگشت" Click="Back_Click" Margin="0,0,10,0"/>
+                            <Button x:Name="InstallButton" Content="نصب ترجمه" Style="{StaticResource PrimaryButton}" Click="ApplyChanges_Click"/>
+                        </StackPanel>
+                    </Grid>
+                    <Grid x:Name="SettingsPanel" Visibility="Collapsed">
+                        <StackPanel>
+                            <TextBlock Text="تنظیمات" Style="{StaticResource SectionTitle}"/>
+                            <TextBlock Text="تنظیمات برنامه و مسیر ذخیره پشتیبان‌ها" Style="{StaticResource BodyText}" Margin="0,8,0,22"/>
+                            <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="15" Padding="20">
+                                <StackPanel>
+                                    <TextBlock Text="مسیر پشتیبان‌ها" FontWeight="SemiBold" FontSize="16"/>
+                                    <TextBlock x:Name="BackupPathText" Text="مسیر پیش‌فرض: پوشه کاربری ویندوز" Style="{StaticResource BodyText}" Margin="0,8,0,14"/>
+                                    <Button Content="انتخاب مسیر پشتیبان" HorizontalAlignment="Left" Click="ChooseBackupPath_Click"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                    <Grid x:Name="AboutPanel" Visibility="Collapsed">
+                        <StackPanel>
+                            <TextBlock Text="درباره PersianGameTranslator" Style="{StaticResource SectionTitle}"/>
+                            <TextBlock Text="نسخه 1.0.0" Foreground="#FFB99BFF" FontSize="17" FontWeight="Bold" Margin="0,12,0,0"/>
+                            <TextBlock Text="ابزار فارسی‌سازی بازی‌های رایانه‌ای با تمرکز بر حفظ ساختار فایل‌ها، پشتیبان‌گیری و فرایند امن نصب ترجمه." Style="{StaticResource BodyText}" Margin="0,10,0,18"/>
+                            <Button Content="صفحه پروژه در GitHub" HorizontalAlignment="Left" Click="OpenGitHub_Click"/>
+                        </StackPanel>
+                    </Grid>
+                    <Border x:Name="UpdateNotice" HorizontalAlignment="Right" VerticalAlignment="Top" Width="350" Margin="0,0,0,0" Background="#FF191B3D" BorderBrush="#FF8A61F4" BorderThickness="1.5" CornerRadius="15" Padding="16" Visibility="Collapsed">
+                        <StackPanel>
+                            <TextBlock Text="🔔  به‌روزرسانی جدید در دسترس است!" FontWeight="Bold" FontSize="15"/>
+                            <TextBlock x:Name="UpdateVersionText" Text="نسخه جدید منتشر شده است." Foreground="{StaticResource Muted}" Margin="0,8,0,12" TextWrapping="Wrap"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                                <Button Content="بعداً" Click="DismissUpdate_Click" Margin="0,0,8,0"/>
+                                <Button Content="مشاهده انتشار" Style="{StaticResource PrimaryButton}" Click="OpenUpdate_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
             </Grid>
+            <Border Grid.Row="2" Background="#FF11182D" BorderBrush="{StaticResource Line}" BorderThickness="1,1,1,0" CornerRadius="0,0,16,16" Padding="15,4">
+                <DockPanel>
+                    <TextBlock Text="PersianGameTranslator  •  v1.0.0" Foreground="{StaticResource Muted}" FontSize="11" DockPanel.Dock="Left"/>
+                    <TextBlock Text="ترجمه امن بازی‌ها، با حفظ فایل‌های اصلی" Foreground="{StaticResource Muted}" FontSize="11"/>
+                </DockPanel>
+            </Border>
         </Grid>
-        <Border Grid.Row="2" Background="#FF10172B" BorderBrush="{StaticResource Line}" BorderThickness="1,1,1,1" CornerRadius="0,0,15,15" Padding="16,7">
-            <DockPanel><TextBlock Text="●  آماده به کار" Foreground="#FF48D98D" DockPanel.Dock="Right"/><TextBlock Text="ساخت: 2026-12-10   |   نسخه: 1.0.0" Foreground="{StaticResource Muted}" HorizontalAlignment="Center"/><TextBlock Text="فارسی" Foreground="{StaticResource Muted}" DockPanel.Dock="Left"/></DockPanel>
-        </Border>
-    </Grid></Border>
+    </Border>
 </Window>
