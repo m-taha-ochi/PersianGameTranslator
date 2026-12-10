@@ -69,10 +69,10 @@ public sealed class UnrealLocresTsvTranslator
         var builder = new StringBuilder(value.Length);
         for (var i = 0; i < value.Length; i++)
         {
-            if (value[i] == '\\\\' && i + 1 < value.Length)
+            if (value[i] == '\\' && i + 1 < value.Length)
             {
                 var next = value[++i];
-                builder.Append(next switch { 't' => '\\t', 'r' => '\\r', 'n' => '\\n', '\\\\' => '\\\\', _ => next });
+                builder.Append(next switch { 't' => '\t', 'r' => '\r', 'n' => '\n', '\\' => '\\', _ => next });
             }
             else builder.Append(value[i]);
         }
