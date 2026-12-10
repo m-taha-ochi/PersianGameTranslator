@@ -14,7 +14,7 @@ AppId={{D9B6F3C1-3E52-4C8A-AF41-7C21C0F2A5D7}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-DefaultDirName={localappdata}\Programs\{#MyAppName}
+DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=admin
@@ -23,7 +23,7 @@ OutputBaseFilename=PersianGameTranslator-Setup-{#AppArch}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
-SetupIconFile=..\\src\\PersianGameTranslator.App\\Assets\\PersianGameTranslator.ico
+SetupIconFile=..\src\PersianGameTranslator.App\Assets\PersianGameTranslator.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 #if AppArch == "win-x64"
 ArchitecturesAllowed=x64
