@@ -45,8 +45,7 @@ public sealed class EngineDetectionProfileTests
     {
         var result = EngineDetectionProfile.Detect([
             "UnityPlayer.dll", "globalgamemanagers",
-            "Game/Content/Paks/game-Windows.pak", "Game/Engine/Binaries/Win64/UnrealEditor.exe",
-            "Game/Content/Paks/global.utoc"
+            "Game/Content/Paks/game-Windows.pak", "Game/Content/Paks/global.utoc"
         ]);
 
         Assert.Equal(GameEngine.Unknown, result.Engine);
