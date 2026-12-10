@@ -6,6 +6,9 @@
     <RootNamespace>PersianGameTranslator.Core</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="CUE4Parse" Version="1.2.2.202612" />
+  </ItemGroup>
+  <ItemGroup>
     <EmbeddedResource Include="Games/engine-profiles.json" />
   </ItemGroup>
 </Project>
