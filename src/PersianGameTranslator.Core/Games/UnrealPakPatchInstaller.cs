@@ -36,7 +36,7 @@ public sealed class UnrealPakPatchInstaller
         try
         {
             await using (var input = new FileStream(patch, FileMode.Open, FileAccess.Read, FileShare.Read, 1024 * 1024, true))
-            await using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1024 * 1024, true))
+            await using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 1024 * 1024, true))
             {
                 var expected = await SHA256.HashDataAsync(input, cancellationToken);
                 input.Position = 0;
