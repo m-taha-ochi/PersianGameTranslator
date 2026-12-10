@@ -1,4 +1,8 @@
 using System.IO;
+using System.Diagnostics;
+using System.Net.Http;
+using System.Reflection;
+using System.Text.Json;
 using System.Text;
 using System.Windows;
 using Microsoft.Win32;
@@ -11,8 +15,76 @@ public partial class MainWindow : Window
 {
     private readonly GameScanner _scanner = new();
     private GameScanResult? _lastScan;
+    private string? _latestReleaseUrl;
+    private static readonly HttpClient UpdateClient = new() { Timeout = TimeSpan.FromSeconds(5) };
 
     public MainWindow() => InitializeComponent();
+
+
+    private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
+    {
+        await CheckForUpdatesAsync();
+    }
+
+    private async Task CheckForUpdatesAsync()
+    {
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get,
+                "https://api.github.com/repos/m-taha-ochi/PersianGameTranslator/releases/latest");
+            request.Headers.UserAgent.ParseAdd("PersianGameTranslator-App");
+            using var response = await UpdateClient.SendAsync(request);
+            if (!response.IsSuccessStatusCode) return;
+
+            await using var stream = await response.Content.ReadAsStreamAsync();
+            using var release = await JsonDocument.ParseAsync(stream);
+            var root = release.RootElement;
+            var tag = root.TryGetProperty("tag_name", out var tagElement) ? tagElement.GetString() : null;
+            var url = root.TryGetProperty("html_url", out var urlElement) ? urlElement.GetString() : null;
+            if (string.IsNullOrWhiteSpace(tag) || !Uri.TryCreate(url, UriKind.Absolute, out var releaseUri))
+                return;
+
+            var currentText = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.0.0";
+            var latestText = tag.TrimStart('v', 'V');
+            if (!Version.TryParse(currentText, out var current) ||
+                !Version.TryParse(latestText, out var latest) || latest <= current)
+                return;
+
+            _latestReleaseUrl = releaseUri.ToString();
+            UpdateVersionText.Text = $"نسخه {tag} منتشر شده است. برای دریافت جزئیات و فایل نصب به صفحه رسمی انتشار بروید. این اعلان هیچ تغییری در عملکرد نسخه فعلی ایجاد نمی‌کند.";
+            UpdateNotice.Visibility = Visibility.Visible;
+            NewsText.Text = $"نسخه {tag} در GitHub منتشر شده است.";
+        }
+        catch
+        {
+            // Update checks are optional. Network failures must never block normal app use.
+        }
+    }
+
+    private void DismissUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        UpdateNotice.Visibility = Visibility.Collapsed;
+    }
+
+    private void OpenUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(_latestReleaseUrl)) return;
+        try
+        {
+            Process.Start(new ProcessStartInfo(_latestReleaseUrl) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("باز کردن صفحه انتشار ناموفق بود:\n" + ex.Message,
+                "به‌روزرسانی", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void ApplyChanges_Click(object sender, RoutedEventArgs e)
+    {
+        MessageBox.Show("اعمال تغییرات روی فایل‌های بازی هنوز به موتور و قالب فایل انتخاب‌شده وابسته است. تا زمان اعتبارسنجی خروجی، فایل اصلی بازی تغییر نمی‌کند.",
+            "اعمال تغییرات", MessageBoxButton.OK, MessageBoxImage.Information);
+    }
 
     private void PersianTools_Click(object sender, RoutedEventArgs e)
     {
