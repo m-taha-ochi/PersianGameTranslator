@@ -17,12 +17,13 @@ AppPublisher={#MyAppPublisher}
 DefaultDirName={localappdata}\Programs\{#MyAppName}
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
-PrivilegesRequired=lowest
+PrivilegesRequired=admin
 OutputDir=..\installer-output
 OutputBaseFilename=PersianGameTranslator-Setup-{#AppArch}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile=..\\src\\PersianGameTranslator.App\\Assets\\PersianGameTranslator.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 #if AppArch == "win-x64"
 ArchitecturesAllowed=x64
