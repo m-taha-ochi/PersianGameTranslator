@@ -52,7 +52,11 @@ public partial class MainWindow : Window
             {
                 report.AppendLine().AppendLine("بررسی آرشیوهای PAK:");
                 foreach (var pak in result.PakArchives)
-                    report.AppendLine($"• {Path.GetFileName(pak.Path)} | {pak.SizeBytes / 1024d / 1024d / 1024d:F2} GB | {pak.IndexStatus} | نسخه: {pak.PakVersion?.ToString() ?? \"نامشخص\"}").AppendLine($"  {pak.Message}");
+                {
+                    var pakVersion = pak.PakVersion?.ToString() ?? "نامشخص";
+                    report.AppendLine($"• {Path.GetFileName(pak.Path)} | {pak.SizeBytes / 1024d / 1024d / 1024d:F2} GB | {pak.IndexStatus} | نسخه: {pakVersion}")
+                        .AppendLine($"  {pak.Message}");
+                }
             }
 
             if (result.Warnings.Count > 0)
