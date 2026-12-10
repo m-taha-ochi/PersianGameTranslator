@@ -38,11 +38,17 @@ public sealed class UnrealPakModBuilder
         if (version is "V10" or "V11")
         {
             var seedText = ReadValue(info, "path hash seed");
-            var match = System.Text.RegularExpressions.Regex.Match(seedText, "[0-9A-Fa-f]{1,16}");
-            if (match.Success && !ulong.TryParse(match.Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out pathHashSeed))
-                throw new InvalidDataException("Could not parse source PAK path hash seed.");
-            if (!match.Success && !seedText.Contains("None", StringComparison.OrdinalIgnoreCase))
+            var match = System.Text.RegularExpressions.Regex.Match(seedText, "^Some\\(([0-9A-Fa-f]{1,16})\\)$");
+            if (match.Success)
+            {
+                if (!ulong.TryParse(match.Groups[1].Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out pathHashSeed))
+                    throw new InvalidDataException("Could not parse source PAK path hash seed.");
+            }
+            else if (!seedText.Equals("None", StringComparison.OrdinalIgnoreCase) &&
+                     !System.Text.RegularExpressions.Regex.IsMatch(seedText, "^[0-9A-Fa-f]{1,16}$"))
                 throw new InvalidDataException("Source PAK path hash seed is missing; refusing to build a potentially incompatible patch.");
+            else if (seedText != "None")
+                pathHashSeed = ulong.Parse(seedText, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
         }
         if (string.IsNullOrWhiteSpace(version) || !IsSupportedVersion(version))
             throw new NotSupportedException("repak returned an unknown PAK version: " + version);
