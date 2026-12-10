@@ -1,10 +1,10 @@
 🎮 PersianGameTranslator
 
-Offline AI-Powered Persian Localization for PC Games
+Native-first Persian Localization Toolkit for PC Games
 
 Making PC games feel native in Persian.
 
-PersianGameTranslator is a planned Windows application designed to localize PC games into natural, grammatically correct Persian (Farsi) using offline AI, Persian language intelligence, and game-specific localization technologies.
+PersianGameTranslator is a planned Windows application designed to localize PC games into natural, grammatically correct Persian (Farsi) using deterministic Persian language processing, translation memory, glossaries, and game-specific localization adapters. Optional translation providers may be added later; no cloud API or model server is mandatory for the core application.
 
 Our goal is to create a powerful, safe, and user-friendly Persian localization platform that understands both the technical structure of games and the linguistic complexity of Persian.
 
@@ -179,7 +179,7 @@ Local AI models may be distributed separately to keep the main installer reasona
 
 📌 Project Status
 
-Current Stage: Planning & Architecture
+Current Stage: Core implementation and engine adapter development
 
 The project is currently in the planning and design stage.
 
@@ -188,13 +188,18 @@ The project is currently in the planning and design stage.
 - [x] Game engine targets identified
 - [x] Offline-first direction selected
 - [x] Hardware management principles defined
-- [ ] Architecture implementation
-- [ ] Core development
-- [ ] Game compatibility testing
-- [ ] Translation engine development
-- [ ] Installer and release preparation
+- [x] Initial game scanner and engine profiles
+- [x] Unreal PAK/IoStore read-only extraction and `.locres` TSV export foundation
+- [x] Deterministic Persian typography processor
+- [x] Local glossary and approved translation-memory storage
+- [x] Initial source adapters for ten engine families
+- [ ] Integrate every adapter into the managed Windows host
+- [ ] Implement safe writers/repackers per format
+- [ ] Complete translation provider and offline dictionary strategy
+- [ ] Game compatibility testing and localization QA
+- [ ] Installer and release validation
 
-No production-ready software has been released yet.
+This is a development preview. Several adapters are source-level prototypes and are not yet wired into the Windows UI. Full compatibility and translation are not yet complete.
 
 ---
 
