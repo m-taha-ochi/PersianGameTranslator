@@ -45,15 +45,16 @@ public sealed class UnrealLocresBinaryRewriter
 
         public void Write(BinaryWriter writer, string? replacement = null)
         {
-            if (replacement is null || replacement.Equals(Value, StringComparison.Ordinal))
+            if (OriginalEncoding.Length > 0 &&
+                (replacement is null || replacement.Equals(Value, StringComparison.Ordinal)))
             {
                 writer.Write(OriginalEncoding);
                 return;
             }
 
             // Unreal uses a negative character count for UTF-16 strings.
-            var bytes = Encoding.Unicode.GetBytes(replacement + "\0");
-            writer.Write(-((bytes.Length / 2)));
+            var bytes = Encoding.Unicode.GetBytes((replacement ?? Value) + "\\0");
+            writer.Write(-(bytes.Length / 2));
             writer.Write(bytes);
         }
     }
