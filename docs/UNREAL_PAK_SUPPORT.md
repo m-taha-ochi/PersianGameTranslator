@@ -8,6 +8,7 @@ Current read-only behavior:
 - Inspects PAK and IoStore containers discovered by CUE4Parse.
 - Exports readable TXT, JSON, INI, CFG, CSV, TSV, XML, YAML, PO/POT, RPY, STRINGS and HTML resources.
 - Parses supported Unreal `.locres` resources and exports namespace/key/localized-text rows as UTF-8 TSV.
+- Preserves the exact source `.locres` binary beside the TSV for write-back.
 - Enforces file-count, per-file and total-output limits.
 - Rejects unsafe virtual paths, avoids overwriting collisions, and never modifies original archives.
 
@@ -30,7 +31,7 @@ Encrypted containers require a legitimate key supplied by the game/developer. Se
 
 ## Hacker Simulator target
 
-Hacker Simulator is an Unreal Engine target, but the exact engine build and its package layout must be verified against the installed game files. Until a real game fixture is tested, compatibility must be treated as unverified. The current extractor and semantic TSV translator are non-destructive inspection/translation stages, not a complete Persian patcher.
+Hacker Simulator is an Unreal Engine target, but the exact engine build and its package layout must be verified against the installed game files. Until a real game fixture is tested, compatibility must be treated as unverified. The LOCRES writer and archive builders are implemented, but their output has not yet been validated against an installed Hacker Simulator build. Treat the game as unverified until real fixtures and in-game regression checks pass.
 
 ## Validation before write-back
 
@@ -39,7 +40,7 @@ Hacker Simulator is an Unreal Engine target, but the exact engine build and its 
 3. Compare exported localization keys and source strings with the original resources.
 4. Verify original archive hashes remain unchanged.
 5. Test encrypted archives without a key and confirm a safe, clear failure.
-6. Implement and test a format-specific writer/repacker before enabling game-file changes.
+6. Test the LOCRES writer and both archive builders against real format fixtures, then verify the game loads the staged output before enabling deployment.
 
 ## Dependency
 
