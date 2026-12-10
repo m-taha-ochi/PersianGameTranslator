@@ -111,18 +111,7 @@
                             <TextBlock Text="با انتخاب بازی یا پوشه، فرآیند ترجمه را آغاز کنید." Foreground="#FFE2E9FF" Margin="0,8,0,22" HorizontalAlignment="Right"/>
                             <Button Content="انتخاب فایل EXE یا پوشه   ▣   ❯" HorizontalAlignment="Right" Background="{StaticResource Accent}" Padding="24,13" FontWeight="Bold" Click="SelectGameFolder_Click"/>
                         </StackPanel>
-                        <Canvas Grid.Column="0" Width="420" Height="245" HorizontalAlignment="Center" VerticalAlignment="Center" ClipToBounds="True" FlowDirection="LeftToRight">
-<Rectangle Width="420" Height="245" Fill="#FF101A53" Opacity=".24"/>
-<Rectangle Width="55" Height="245" Fill="#FF192B69"/><Rectangle Canvas.Left="60" Width="48" Height="245" Fill="#FF203E87"/><Rectangle Canvas.Left="125" Canvas.Top="55" Width="54" Height="190" Fill="#FF14265D"/><Rectangle Canvas.Left="195" Canvas.Top="10" Width="48" Height="235" Fill="#FF182B70"/><Rectangle Canvas.Left="270" Canvas.Top="65" Width="55" Height="180" Fill="#FF14245B"/><Rectangle Canvas.Left="350" Width="50" Height="245" Fill="#FF1B3478"/>
-<Rectangle Canvas.Left="20" Canvas.Top="45" Width="4" Height="80" Fill="#FF37CFFF"/><Rectangle Canvas.Left="140" Canvas.Top="85" Width="5" Height="96" Fill="#FFB54DFF"/><Rectangle Canvas.Left="210" Canvas.Top="35" Width="4" Height="105" Fill="#FF40C9FF"/><Rectangle Canvas.Left="365" Canvas.Top="28" Width="5" Height="130" Fill="#FF9C56FF"/>
-<Path Fill="#FF090D25" Data="M0,230 Q60,190 125,210 L195,180 270,202 360,180 420,215 420,245 0,245 Z"/>
-<Path Fill="#FF11172F" Data="M25,245 Q60,188 107,162 L154,142 221,150 269,177 Q305,196 330,245 Z"/><Path Fill="#FF28365F" Data="M102,183 L147,155 182,160 147,245 75,245 Z"/><Path Fill="#FF080D20" Data="M184,161 L227,155 274,188 310,245 221,245 Z"/>
-<Path Fill="#FFE2A9A8" Data="M151,125 L214,123 218,169 190,190 157,165 Z"/><Path Fill="#FFFFC8B2" Data="M137,66 Q145,27 190,29 Q239,34 240,88 L225,135 Q205,160 174,148 Q145,137 137,105 Z"/>
-<Path Fill="#FF1B1736" Data="M133,95 Q118,47 151,23 Q190,-3 230,25 Q257,45 241,94 L227,66 205,50 180,64 154,58 Z"/><Path Fill="#FF281D54" Data="M138,54 Q102,72 118,140 L145,174 153,128 142,102 Z"/><Path Fill="#FF2D205C" Data="M224,48 Q260,71 250,139 L230,170 218,124 239,90 Z"/>
-<Path Stroke="#FF3A285D" StrokeThickness="3" Data="M158,94 Q173,85 184,94 M201,94 Q215,85 226,94"/><Path Stroke="#FF2A315B" StrokeThickness="2" Data="M165,106 L181,106 M205,106 L220,106"/><Path Stroke="#FFB85E79" StrokeThickness="2" Data="M185,130 Q197,137 207,129"/>
-<Path Stroke="#FF36C9FF" StrokeThickness="9" Data="M129,104 Q104,16 184,10 Q253,5 252,91"/><Ellipse Canvas.Left="115" Canvas.Top="83" Width="32" Height="48" Fill="#FF202D76" Stroke="#FF42C9FF" StrokeThickness="5"/><Ellipse Canvas.Left="121" Canvas.Top="94" Width="19" Height="26" Fill="#FF9A4FFF"/><Path Stroke="#FF8A5AFF" StrokeThickness="5" Data="M124,104 L135,104 M129,98 L129,110"/>
-<Path Fill="#FF11172D" Data="M137,153 L171,177 151,212 107,184 Z"/><Path Fill="#FF202C54" Data="M213,159 L184,180 225,222 260,187 Z"/><Path Stroke="#FF3BBAFF" StrokeThickness="3" Data="M106,194 L137,222 155,245 M234,190 L216,225"/>
-</Canvas>
+                        <Image Grid.Column="0" Source="Assets/CyberpunkBanner.jpg" Width="420" Height="245" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" SnapsToDevicePixels="True"/>
                     </Grid>
                 </Border>
                 <Grid Grid.Row="2" Margin="0,24,0,14">
