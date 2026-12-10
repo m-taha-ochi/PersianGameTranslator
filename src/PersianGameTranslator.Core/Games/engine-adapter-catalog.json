@@ -1,0 +1,12 @@
+[
+  { "id": "unity", "name": "Unity", "language": "C#", "formats": ["Assets/**/*.json", "Assets/**/*.csv", "*.po", "*.pot"], "status": "adapter-source" },
+  { "id": "unreal", "name": "Unreal Engine", "language": "C++", "formats": [".locres", ".po", ".ini", ".json", "PAK", "IoStore"], "status": "core-plus-adapter-source" },
+  { "id": "godot", "name": "Godot", "language": "GDScript", "formats": [".translation", ".csv", ".po", "tr()"], "status": "adapter-source" },
+  { "id": "gamemaker", "name": "GameMaker", "language": "GML", "formats": ["Included Files", "string tables", "GML text calls"], "status": "adapter-source" },
+  { "id": "cryengine", "name": "CryEngine", "language": "C++", "formats": ["XML", "CSV", "INI", "PAK"], "status": "adapter-source" },
+  { "id": "rpgmaker", "name": "RPG Maker", "language": "JavaScript", "formats": ["data/*.json", "Map*.json", "CommonEvents"], "status": "adapter-source" },
+  { "id": "renpy", "name": "Ren'Py", "language": "Python", "formats": [".rpy", "translate blocks", "strings"], "status": "adapter-source" },
+  { "id": "cocos", "name": "Cocos Creator", "language": "TypeScript", "formats": ["JSON", "TS localization keys"], "status": "adapter-source" },
+  { "id": "defold", "name": "Defold", "language": "Lua", "formats": ["collection", "GUI text", "msg.set_text"], "status": "adapter-source" },
+  { "id": "construct", "name": "Construct 3", "language": "JavaScript", "formats": ["project JSON", "text properties"], "status": "adapter-source" }
+]
