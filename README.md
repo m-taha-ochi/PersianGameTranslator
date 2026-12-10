@@ -10,6 +10,12 @@ Our goal is to create a powerful, safe, and user-friendly Persian localization p
 
 ---
 
+🔬 Engine Forensics
+
+A version-family research matrix covering engine generations, localization resources, archive/container formats, compatibility traps, undocumented/private formats, Persian RTL requirements, and implementation status is maintained in [docs/ENGINE_FORENSICS.md](docs/ENGINE_FORENSICS.md). Detection, read, write, and in-game validation are tracked as separate capabilities; a detected engine is not automatically a supported translator.
+
+---
+
 ✨ Project Vision
 
 We aim to build a comprehensive localization solution that:
