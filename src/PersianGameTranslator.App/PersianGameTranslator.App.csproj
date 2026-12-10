@@ -10,6 +10,6 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\\PersianGameTranslator.Core\\PersianGameTranslator.Core.csproj" />
+    <ProjectReference Include="../PersianGameTranslator.Core/PersianGameTranslator.Core.csproj" />
   </ItemGroup>
 </Project>
