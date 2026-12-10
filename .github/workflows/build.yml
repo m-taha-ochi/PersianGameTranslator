@@ -49,7 +49,6 @@ jobs:
 
       - name: Run tests
         id: tests
-        if: matrix.arch == 'x64'
         shell: pwsh
         run: |
           $projects = @(Get-ChildItem -Path . -Recurse -Filter *.csproj |
@@ -61,7 +60,7 @@ jobs:
 
           foreach ($project in $projects) {
             Write-Host "Testing $($project.FullName)"
-            dotnet test $project.FullName --configuration Release --no-restore --logger "trx;LogFileName=$($project.BaseName)-x64.trx"
+            dotnet test $project.FullName --configuration Release --no-restore --logger "trx;LogFileName=$($project.BaseName)-${{ matrix.arch }}.trx"
             if ($LASTEXITCODE -ne 0) { throw "Tests failed for $($project.Name)" }
           }
 
