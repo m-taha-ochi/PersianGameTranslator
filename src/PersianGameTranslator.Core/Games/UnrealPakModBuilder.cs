@@ -22,14 +22,14 @@ public sealed class UnrealPakModBuilder
             throw new ArgumentException("Patch PAK filename must end with _P.pak.", nameof(outputPak));
 
         var sourceListing = await RunAsync(repakExecutable,
-            new[] { "list", "-s", "", Path.GetFullPath(sourcePak) }, cancellationToken);
+            new[] { "list", "-s", "", Path.GetFullPath(sourcePak) }, cancellationToken, useGameKey: true);
         var sourcePaths = sourceListing.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
             .Select(s => s.Trim().Replace('\\', '/')).ToArray();
         var stagedPaths = files.Select(f => Path.GetRelativePath(patchRoot, f).Replace('\\', '/')).ToArray();
         if (!stagedPaths.Any(path => sourcePaths.Any(item => item.EndsWith(path, StringComparison.OrdinalIgnoreCase))))
             throw new InvalidDataException("The selected source PAK does not contain any staged virtual path; choose the archive that owns the localization resource.");
 
-        var info = await RunAsync(repakExecutable, new[] { "info", Path.GetFullPath(sourcePak) }, cancellationToken);
+        var info = await RunAsync(repakExecutable, new[] { "info", Path.GetFullPath(sourcePak) }, cancellationToken, useGameKey: true);
         var version = ReadValue(info, "version");
         var mountPoint = ReadValue(info, "mount point");
         if (string.IsNullOrWhiteSpace(version) || !IsSupportedVersion(version))
@@ -87,10 +87,15 @@ public sealed class UnrealPakModBuilder
         return string.Empty;
     }
 
-    private static async Task<string> RunAsync(string executable, IEnumerable<string> arguments, CancellationToken token)
+    private static async Task<string> RunAsync(string executable, IEnumerable<string> arguments, CancellationToken token, bool useGameKey = false)
     {
         var start = new ProcessStartInfo(executable)
         { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
+        if (useGameKey && !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("PGT_UNREAL_AES_KEY")))
+        {
+            start.ArgumentList.Add("--aes-key");
+            start.ArgumentList.Add(Environment.GetEnvironmentVariable("PGT_UNREAL_AES_KEY")!);
+        }
         foreach (var argument in arguments) start.ArgumentList.Add(argument);
         using var process = new Process { StartInfo = start };
         if (!process.Start()) throw new InvalidOperationException("Could not start repak.");
