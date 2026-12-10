@@ -70,6 +70,19 @@ public static class PersianTextProcessor
         return new PersianTextReport(text, issues);
     }
 
+    private static string TokenMarker(int index)
+    {
+        // Alphabetic marker: digit conversion must never mutate the protected token.
+        var value = index;
+        var suffix = string.Empty;
+        do
+        {
+            suffix = (char)('A' + value % 26) + suffix;
+            value = value / 26 - 1;
+        } while (value >= 0);
+        return $"\\uE000PGT{suffix}\\uE001";
+    }
+
     private static string ReplaceAndCount(string input, string pattern, string replacement,
         string code, string message, ICollection<PersianTextIssue> issues)
     {
