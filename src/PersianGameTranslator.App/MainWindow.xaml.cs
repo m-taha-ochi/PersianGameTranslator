@@ -9,6 +9,7 @@ using System.Windows;
 using Microsoft.Win32;
 using PersianGameTranslator.Core.Backups;
 using PersianGameTranslator.Core.Games;
+using PersianGameTranslator.Core.Translation;
 
 namespace PersianGameTranslator.App;
 
@@ -460,27 +461,68 @@ public partial class MainWindow : Window
         return executableDirectory;
     }
 
-    private void Translate_Click(object sender, RoutedEventArgs e)
+    private async void Translate_Click(object sender, RoutedEventArgs e)
     {
         if (string.IsNullOrWhiteSpace(_workspaceDirectory) || !Directory.Exists(_workspaceDirectory))
         {
-            MessageBox.Show("ابتدا استخراج فایل‌ها را کامل کنید.", "ویرایش ترجمه",
+            MessageBox.Show("ابتدا استخراج فایل‌ها را کامل کنید.", "ترجمه",
                 MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var locresFiles = Directory.EnumerateFiles(_workspaceDirectory, "*.locres.tsv",
+            SearchOption.AllDirectories).ToArray();
+        if (locresFiles.Length == 0)
+        {
+            MessageBox.Show(
+                "فایل خروجی LOCRES برای ترجمه خودکار پیدا نشد. در این بازی ممکن است متن‌ها داخل منابع دیگری باشند. فایل‌های متنی مستقل را می‌توانی در پوشه کاری بررسی و ویرایش کنی.",
+                "منبع قابل ترجمه پیدا نشد", MessageBoxButton.OK, MessageBoxImage.Information);
+            try { Process.Start(new ProcessStartInfo("explorer.exe", $"\"{_workspaceDirectory}\"") { UseShellExecute = true }); }
+            catch { }
             return;
         }
 
         try
         {
+            IsEnabled = false;
+            TranslateButton.IsEnabled = false;
+            TranslateProgress.Value = 0;
+            TranslatePercentText.Text = "۰٪";
+            TranslationStatusText.Text = "در حال اتصال به سرویس ترجمه معنایی…";
+            var provider = new OpenAiCompatibleTranslationProvider();
+            var outputRoot = Path.Combine(_workspaceDirectory, "TranslatedLocres");
+            Directory.CreateDirectory(outputRoot);
+            var totalRows = 0;
+            for (var i = 0; i < locresFiles.Length; i++)
+            {
+                var input = locresFiles[i];
+                var relative = Path.GetRelativePath(_workspaceDirectory, input);
+                var output = Path.Combine(outputRoot, relative + ".translated.tsv");
+                Directory.CreateDirectory(Path.GetDirectoryName(output)!);
+                var result = await new UnrealLocresTsvTranslator().TranslateAsync(
+                    input, output, provider, Path.GetFileNameWithoutExtension(_selectedExecutable ?? "Game"));
+                totalRows += result.RowsTranslated;
+                TranslateProgress.Value = (i + 1) * 100d / locresFiles.Length;
+                TranslatePercentText.Text = ToPersianDigits($"{(int)TranslateProgress.Value}٪");
+            }
+
+            TranslationStatusText.Text =
+                $"{totalRows:N0} ردیف معنایی ترجمه شد. خروجی بازبینی در پوشه TranslatedLocres ذخیره شده است. این TSV هنوز فایل LOCRES نیست و در بازی نصب نمی‌شود؛ بازنویسی باینری و PAK/IoStore هنوز باید پیاده‌سازی و اعتبارسنجی شود.";
             Process.Start(new ProcessStartInfo("explorer.exe", $"\"{_workspaceDirectory}\"")
                 { UseShellExecute = true });
-            TranslationStatusText.Text =
-                "پوشه فایل‌های استخراج‌شده باز شد. فایل‌های متنی را با ویرایشگر دلخواه ترجمه و ذخیره کنید؛ سپس به مرحله نصب بروید. ترجمه خودکار معنایی هنوز در این نسخه موجود نیست.";
             ShowPanel("Install");
         }
         catch (Exception ex)
         {
-            MessageBox.Show("باز کردن پوشه فضای کاری ناموفق بود: " + ex.Message,
-                "فضای کاری", MessageBoxButton.OK, MessageBoxImage.Error);
+            TranslationStatusText.Text = "ترجمه کامل نشد؛ خروجی ناقص به‌عنوان موفق ثبت نشد.";
+            MessageBox.Show("ترجمه خودکار انجام نشد:\n" + ex.Message +
+                "\n\nبرای ترجمه آنلاین، متغیر محیطی PGT_OPENAI_API_KEY را در ویندوز تنظیم و برنامه را دوباره اجرا کن.",
+                "خطای ترجمه معنایی", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            IsEnabled = true;
+            TranslateButton.IsEnabled = true;
         }
     }
 
