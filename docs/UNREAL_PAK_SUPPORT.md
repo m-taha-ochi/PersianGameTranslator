@@ -13,6 +13,12 @@ The extraction service:
 - Rejects traversal paths and never writes to or repacks the original game archives.
 - Reports collisions and unreadable entries instead of silently overwriting files.
 
+## Offline translation stage
+
+The app now includes a TSV translation workflow backed by a locally running [Ollama](https://ollama.com/) server. It sends each source string to `http://localhost:11434`, uses a user-selected installed model (for example `qwen2.5:7b`), and writes a new TSV with a `translation_fa` column. No cloud API key is required. Existing translations are preserved, and common placeholders, format specifiers, markup tags, and escaped control sequences are protected and validated before accepting a model response. Install Ollama and pull a model before using the UI action **ترجمه آفلاین TSV**.
+
+This produces a reviewable translation table only. It does not yet compile the TSV back into `.locres`, rebuild PAK files, or prove in-game RTL/font rendering. Model quality and speed depend on the locally installed model and available hardware.
+
 ## Important limitations
 
 - This is an extraction stage, not yet a full PAK localization/repacking pipeline.
