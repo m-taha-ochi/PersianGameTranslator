@@ -4,7 +4,6 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>PersianGameTranslator.Core</RootNamespace>
-    <InternalsVisibleTo Include="PersianGameTranslator.Core.Tests" />
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Games/engine-profiles.json" />
