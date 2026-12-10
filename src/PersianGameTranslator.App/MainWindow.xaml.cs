@@ -4,6 +4,7 @@ using System.Windows;
 using Microsoft.Win32;
 using PersianGameTranslator.Core.Backups;
 using PersianGameTranslator.Core.Games;
+using PersianGameTranslator.Core.Translation;
 
 namespace PersianGameTranslator.App;
 
@@ -133,6 +134,61 @@ public partial class MainWindow : Window
         }
         finally
         {
+            IsEnabled = true;
+        }
+    }
+
+
+    private async void TranslateTsv_Click(object sender, RoutedEventArgs e)
+    {
+        var input = new OpenFileDialog
+        {
+            Title = "فایل خروجی locres.tsv را انتخاب کنید",
+            Filter = "Unreal localization TSV (*.tsv)|*.tsv|All files (*.*)|*.*",
+            CheckFileExists = true,
+            Multiselect = false
+        };
+        if (input.ShowDialog() != true) return;
+
+        var modelDialog = new ModelNameDialog();
+        if (modelDialog.ShowDialog() != true || string.IsNullOrWhiteSpace(modelDialog.ModelName)) return;
+
+        var output = new SaveFileDialog
+        {
+            Title = "ذخیره فایل ترجمه‌شده",
+            Filter = "TSV translation (*.tsv)|*.tsv",
+            FileName = Path.GetFileNameWithoutExtension(input.FileName) + ".fa.tsv",
+            AddExtension = true
+        };
+        if (output.ShowDialog() != true) return;
+
+        try
+        {
+            IsEnabled = false;
+            using var service = new LocalTranslationService();
+            var progress = new Progress<TranslationProgress>(p =>
+                Title = $"PersianGameTranslator — ترجمه {p.Completed}/{p.Total}");
+            var result = await service.TranslateTsvAsync(input.FileName, output.FileName,
+                modelDialog.ModelName.Trim(), progress);
+            var report = new StringBuilder()
+                .AppendLine("پردازش ترجمه تمام شد.")
+                .AppendLine($"ترجمه موفق: {result.Translated:N0}")
+                .AppendLine($"رد یا ناموفق: {result.Skipped:N0}")
+                .AppendLine($"فایل خروجی: {output.FileName}")
+                .AppendLine()
+                .AppendLine("توجه: این خروجی TSV بازبینی‌پذیر است؛ هنوز فایل باینری LOCRES یا PAK بازی را بازسازی نمی‌کند.");
+            foreach (var warning in result.Warnings.Take(10)) report.AppendLine("• " + warning);
+            MessageBox.Show(report.ToString(), "ترجمه آفلاین", MessageBoxButton.OK,
+                result.Warnings.Count > 0 ? MessageBoxImage.Warning : MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("ترجمه انجام نشد. مطمئن شوید Ollama اجراست و مدل انتخابی دانلود شده است.\\n\\n" + ex.Message,
+                "خطای ترجمه آفلاین", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            Title = "PersianGameTranslator";
             IsEnabled = true;
         }
     }
