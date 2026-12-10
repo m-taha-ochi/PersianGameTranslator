@@ -69,13 +69,13 @@ public sealed class LooseTextWriter
 
                 var temp = Path.Combine(Path.GetDirectoryName(target)!, ".pgt-" + Guid.NewGuid().ToString("N") + ".tmp");
                 var rollback = Path.Combine(work, changes.Count.ToString("D6") + ".bak");
+                changes.Add((source, target, temp, rollback));
                 await using (var input = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.Read))
                 await using (var output = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                     await input.CopyToAsync(output, cancellationToken);
                 File.Copy(target, rollback, overwrite: false);
                 if (!(await HashAsync(temp, cancellationToken)).Equals(sourceHash, StringComparison.OrdinalIgnoreCase))
                     throw new IOException("صحت فایل آماده نصب تأیید نشد: " + relative);
-                changes.Add((source, target, temp, rollback));
             }
 
             var applied = new List<(string Target, string Rollback)>();
