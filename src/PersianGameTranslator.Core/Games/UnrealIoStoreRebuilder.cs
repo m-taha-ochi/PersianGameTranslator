@@ -26,12 +26,21 @@ public sealed class UnrealIoStoreRebuilder
         var sourceListing = await RunAsync(retocExecutable,
             new[] { "list", "--all", "--path", Path.GetFullPath(sourceUtoc) }, cancellationToken, useGameKey: true);
         var sourcePaths = sourceListing.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
-            .Select(ExtractListedPath).Where(path => path.Length > 0).ToArray();
+            .Select(ExtractListedPath).Where(path => path.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         var stagedPaths = staged.Select(file =>
             NormalizeVirtualPath(Path.GetRelativePath(patchFilesDirectory, file))).ToArray();
-        if (!stagedPaths.All(path => sourcePaths.Any(item =>
-                item.Equals(path, StringComparison.OrdinalIgnoreCase))))
-            throw new InvalidDataException("The selected IoStore container does not contain every staged localization path.");
+        var canonicalPaths = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var stagedPath in stagedPaths)
+        {
+            var matches = sourcePaths.Where(sourcePath =>
+                sourcePath.Equals(stagedPath, StringComparison.OrdinalIgnoreCase) ||
+                sourcePath.EndsWith("/" + stagedPath, StringComparison.OrdinalIgnoreCase)).ToArray();
+            if (matches.Length != 1)
+                throw new InvalidDataException(matches.Length == 0
+                    ? "The selected IoStore container does not contain staged path: " + stagedPath
+                    : "The staged IoStore path is ambiguous in this container: " + stagedPath);
+            canonicalPaths[stagedPath] = matches[0];
+        }
 
         var output = Path.GetFullPath(outputUtoc);
         if (!output.EndsWith(".utoc", StringComparison.OrdinalIgnoreCase))
@@ -68,7 +77,8 @@ public sealed class UnrealIoStoreRebuilder
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var relative = NormalizeVirtualPath(Path.GetRelativePath(patchFilesDirectory, file));
-                var matches = pathMap.Where(x => x.Value.Equals(relative, StringComparison.OrdinalIgnoreCase)).ToArray();
+                var canonicalPath = canonicalPaths[relative];
+                var matches = pathMap.Where(x => x.Value.Equals(canonicalPath, StringComparison.OrdinalIgnoreCase)).ToArray();
                 if (matches.Length != 1)
                     throw new InvalidDataException(matches.Length == 0
                         ? "No raw IoStore chunk maps to staged resource: " + relative
