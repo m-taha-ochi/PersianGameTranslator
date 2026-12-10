@@ -168,7 +168,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup installation failed" }
           $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
-          & $iscc "/DAppArch=${{ matrix.rid }}" "/DPublishDir=publish" "installer\PersianGameTranslator.iss"
+          & $iscc "/DAppArch=${{ matrix.rid }}" "/DPublishDir=..\publish" "installer\PersianGameTranslator.iss"
           if ($LASTEXITCODE -ne 0) { throw "Setup.exe compilation failed for ${{ matrix.rid }}" }
 
           $setup = "installer-output\PersianGameTranslator-Setup-${{ matrix.rid }}.exe"
