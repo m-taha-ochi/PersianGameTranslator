@@ -52,7 +52,7 @@ jobs:
         shell: pwsh
         run: |
           $projects = @(Get-ChildItem -Path . -Recurse -Filter *.csproj |
-            Where-Object { $_.Name -match '\\.Tests?\\.csproj$' })
+            Where-Object { $_.Name -match '\.Tests?\.csproj$' })
 
           "test_projects=$($projects.Count -gt 0)" >> $env:GITHUB_OUTPUT
 
