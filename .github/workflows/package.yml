@@ -201,13 +201,17 @@ jobs:
 
 
       - name: Sign app and installer with trusted Authenticode certificate (optional)
-        if: ${{ secrets.PGT_SIGNING_CERT_BASE64 != '' && secrets.PGT_SIGNING_CERT_PASSWORD != '' }}
         shell: pwsh
         env:
           PGT_SIGNING_CERT_BASE64: ${{ secrets.PGT_SIGNING_CERT_BASE64 }}
           PGT_SIGNING_CERT_PASSWORD: ${{ secrets.PGT_SIGNING_CERT_PASSWORD }}
         run: |
           $ErrorActionPreference = 'Stop'
+          if ([string]::IsNullOrWhiteSpace($env:PGT_SIGNING_CERT_BASE64) -or
+              [string]::IsNullOrWhiteSpace($env:PGT_SIGNING_CERT_PASSWORD)) {
+            Write-Warning 'No trusted code-signing certificate is configured. This package will remain unsigned and may still trigger Microsoft SmartScreen.'
+            exit 0
+          }
           $certPath = Join-Path $env:RUNNER_TEMP 'pgt-codesign.pfx'
           [IO.File]::WriteAllBytes($certPath, [Convert]::FromBase64String($env:PGT_SIGNING_CERT_BASE64))
           $signTool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" -ErrorAction Stop |
@@ -225,12 +229,6 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "Authenticode verification failed: $target" }
           }
           Remove-Item $certPath -Force
-
-      - name: Report unsigned package when no certificate is configured
-        if: ${{ secrets.PGT_SIGNING_CERT_BASE64 == '' || secrets.PGT_SIGNING_CERT_PASSWORD == '' }}
-        shell: pwsh
-        run: |
-          Write-Warning 'No trusted code-signing certificate is configured. This package will remain unsigned and may still trigger Microsoft SmartScreen.'
 
       - name: Upload Windows installer only
         uses: actions/upload-artifact@v4
