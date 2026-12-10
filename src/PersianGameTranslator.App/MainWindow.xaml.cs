@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Net.Http;
 using System.Reflection;
 using System.Text.Json;
+using System.Security.Cryptography;
 using System.Text;
 using System.Windows;
 using Microsoft.Win32;
@@ -463,18 +464,24 @@ public partial class MainWindow : Window
     {
         if (string.IsNullOrWhiteSpace(_workspaceDirectory) || !Directory.Exists(_workspaceDirectory))
         {
-            MessageBox.Show("ابتدا استخراج فایل‌ها را کامل کنید.", "ترجمه",
+            MessageBox.Show("ابتدا استخراج فایل‌ها را کامل کنید.", "ویرایش ترجمه",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
-        // The current repository contains Persian text normalization and editing tools,
-        // but no integrated semantic translation provider. Do not fabricate translated output.
-        TranslationStatusText.Text = "ابزارهای ویرایش و آماده‌سازی متن در دسترس‌اند؛ موتور ترجمه خودکارِ معنایی هنوز به برنامه متصل نشده است.";
-        MessageBox.Show("هسته فعلی می‌تواند متن فارسی را نرمال‌سازی و اعتبارسنجی کند، اما هنوز موتور ترجمه معناییِ خودکار ندارد. برای جلوگیری از تولید ترجمه ساختگی، نصب ترجمه فعال نشده است.",
-            "موتور ترجمه", MessageBoxButton.OK, MessageBoxImage.Warning);
-        var window = new PersianTextToolsWindow { Owner = this };
-        window.ShowDialog();
+        try
+        {
+            Process.Start(new ProcessStartInfo("explorer.exe", $"\"{_workspaceDirectory}\"")
+                { UseShellExecute = true });
+            TranslationStatusText.Text =
+                "پوشه فایل‌های استخراج‌شده باز شد. فایل‌های متنی را با ویرایشگر دلخواه ترجمه و ذخیره کنید؛ سپس به مرحله نصب بروید. ترجمه خودکار معنایی هنوز در این نسخه موجود نیست.";
+            ShowPanel("Install");
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("باز کردن پوشه فضای کاری ناموفق بود: " + ex.Message,
+                "فضای کاری", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     private void Home_Click(object sender, RoutedEventArgs e) => ShowPanel("Home");
