@@ -1,0 +1,15 @@
+[Bb]in/
+[Oo]bj/
+[Aa]rtifacts/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+.vs/
+.idea/
+*.user
+*.suo
+*.pfx
+*.p12
+.DS_Store
+Thumbs.db
