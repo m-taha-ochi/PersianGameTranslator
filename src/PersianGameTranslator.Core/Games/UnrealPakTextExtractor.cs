@@ -129,33 +129,37 @@ public sealed class UnrealPakTextExtractor
                     continue;
                 }
 
-                // Keep binary .locres data clearly separate from its editable TSV export.
+                // Preserve the exact source binary beside its editable TSV for version-safe write-back.
                 var outputRelative = isLocRes ? relative + ".tsv" : relative;
                 var target = Path.GetFullPath(Path.Combine(output, outputRelative));
-                if (!IsSameOrChild(target, output))
+                var originalTarget = isLocRes ? target + ".original.locres" : null;
+                if (!IsSameOrChild(target, output) ||
+                    (originalTarget is not null && !IsSameOrChild(originalTarget, output)))
                 {
                     warnings.Add("مسیر خارج از پوشه خروجی رد شد: " + file.Path);
                     continue;
                 }
 
-                if (outputBytes.LongLength > MaxSingleFileBytes ||
-                    totalBytes + outputBytes.LongLength > MaxTotalBytes)
+                var requiredBytes = outputBytes.LongLength + (isLocRes ? bytes.LongLength : 0);
+                if (outputBytes.LongLength > MaxSingleFileBytes || bytes.LongLength > MaxSingleFileBytes ||
+                    totalBytes + requiredBytes > MaxTotalBytes)
                 {
                     warnings.Add("خروجی از سقف ایمنی اندازه عبور کرد و نادیده گرفته شد: " + file.Path);
                     continue;
                 }
 
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                if (File.Exists(target))
+                if (File.Exists(target) || (originalTarget is not null && File.Exists(originalTarget)))
                 {
                     warnings.Add("فایل هم‌نام از چند آرشیو پیدا شد؛ نسخه اول نگه داشته شد: " + outputRelative);
                     continue;
                 }
 
-                using var stream = new FileStream(target, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-                stream.Write(outputBytes);
+                if (originalTarget is not null)
+                    await File.WriteAllBytesAsync(originalTarget, bytes, cancellationToken);
+                await File.WriteAllBytesAsync(target, outputBytes, cancellationToken);
                 extracted++;
-                totalBytes += outputBytes.LongLength;
+                totalBytes += requiredBytes;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
