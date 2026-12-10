@@ -20,14 +20,14 @@ public sealed class UnrealLocresBinaryRewriterTests
         var output = Path.Combine(root, "out.locres");
         var bytes = CreateFixture((byte)version);
         await File.WriteAllBytesAsync(original, bytes);
-        await File.WriteAllTextAsync(tsv, "namespace\\tkey\\tsource_text\\nUI\\tGreeting\\tسلام {PlayerName}\\n", new UTF8Encoding(false));
+        await File.WriteAllTextAsync(tsv, "namespace\tkey\tsource_text\nUI\tGreeting\tسلام {PlayerName}\n", new UTF8Encoding(false));
         try
         {
             var count = await new UnrealLocresBinaryRewriter().RewriteFromTsvAsync(original, tsv, output);
             Assert.Equal(1, count);
             Assert.Equal(bytes, await File.ReadAllBytesAsync(original));
             var rewritten = await File.ReadAllBytesAsync(output);
-            Assert.Contains(Encoding.Unicode.GetBytes("سلام {PlayerName}\\0"), rewritten);
+            Assert.Contains(Encoding.Unicode.GetBytes("سلام {PlayerName}\0"), rewritten);
             Assert.NotEqual(bytes, rewritten);
         }
         finally { Directory.Delete(root, true); }
@@ -72,13 +72,13 @@ public sealed class UnrealLocresBinaryRewriterTests
     {
         if (value.All(c => c <= 0x7F))
         {
-            var bytes = Encoding.ASCII.GetBytes(value + "\\0");
+            var bytes = Encoding.ASCII.GetBytes(value + "\0");
             writer.Write(bytes.Length);
             writer.Write(bytes);
         }
         else
         {
-            var bytes = Encoding.Unicode.GetBytes(value + "\\0");
+            var bytes = Encoding.Unicode.GetBytes(value + "\0");
             writer.Write(-(bytes.Length / 2));
             writer.Write(bytes);
         }
