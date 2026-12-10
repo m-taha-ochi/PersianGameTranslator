@@ -575,6 +575,8 @@ public partial class MainWindow : Window
 
             TranslationStatusText.Text =
                 $"{totalRows:N0} رشته ترجمه و {binaryResources:N0} رشته در فایل‌های باینری LOCRES بازنویسی شد. {packageStatus} فایل‌های اصلی بازی دست‌نخورده مانده‌اند؛ خروجی را قبل از نصب روی نسخهٔ پشتیبان آزمایش کن.";
+            InstallStatusText.Text =
+                $"{binaryResources:N0} رشته LOCRES بازنویسی شد. {packageStatus} دکمه نصب این صفحه فقط فایل‌های متنی مستقل را اعمال می‌کند و پچ PAK/IoStore را جایگزین بازی نمی‌کند.";
             Process.Start(new ProcessStartInfo("explorer.exe", $"\"{_workspaceDirectory}\"")
                 { UseShellExecute = true });
             ShowPanel("Install");
