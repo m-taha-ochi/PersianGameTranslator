@@ -1,0 +1,77 @@
+name: Package Windows app
+
+on:
+  workflow_run:
+    workflows: ["Build"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    name: Portable package (${{ matrix.rid }})
+    runs-on: windows-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        rid: [win-x64, win-x86]
+    steps:
+      - name: Checkout tested commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Publish self-contained single-file app
+        shell: pwsh
+        run: |
+          $platform = if ("${{ matrix.rid }}" -eq "win-x86") { "x86" } else { "x64" }
+          dotnet publish src/PersianGameTranslator.App/PersianGameTranslator.App.csproj --configuration Release --runtime ${{ matrix.rid }} --self-contained true "-p:PlatformTarget=$platform" -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -p:DebugSymbols=false --output publish
+          if ($LASTEXITCODE -ne 0) { throw "Publish failed for ${{ matrix.rid }}" }
+
+      - name: Add install notes and package
+        shell: pwsh
+        run: |
+          @"
+          PersianGameTranslator - Preview build
+          Architecture: ${{ matrix.rid }}
+
+          INSTALL
+          1. Extract this ZIP to a folder.
+          2. Run PersianGameTranslator.exe.
+
+          CURRENT CAPABILITIES
+          - Read-only game scan and engine detection.
+          - Finds readable loose-text candidates.
+          - Creates SHA-256 verified backups of candidate files.
+          - Restores those files from a verified backup.
+
+          IMPORTANT LIMITATION
+          This preview does NOT yet perform automatic translation or unpack encrypted game archives.
+          Unreal PAK/IoStore content is detected and reported, not extracted or modified.
+          Always create a backup before changing game files.
+          "@ | Set-Content -Path publish/INSTALL.txt -Encoding UTF8
+
+          $zip = "PersianGameTranslator-${{ matrix.rid }}.zip"
+          Compress-Archive -Path publish/* -DestinationPath $zip -Force
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
+          "$hash  $zip" | Set-Content "$zip.sha256" -Encoding ASCII
+
+      - name: Upload portable package
+        uses: actions/upload-artifact@v4
+        with:
+          name: PersianGameTranslator-${{ matrix.rid }}
+          path: |
+            PersianGameTranslator-${{ matrix.rid }}.zip
+            PersianGameTranslator-${{ matrix.rid }}.zip.sha256
+          if-no-files-found: error
+          retention-days: 30
