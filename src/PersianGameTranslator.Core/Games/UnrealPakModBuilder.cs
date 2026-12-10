@@ -54,7 +54,7 @@ public sealed class UnrealPakModBuilder
         if (version is "V10" or "V11")
         {
             var seedText = ReadValue(info, "path hash seed");
-            var match = System.Text.RegularExpressions.Regex.Match(seedText, "^Some\\(([0-9A-Fa-f]{1,16})\\)$");
+            var match = System.Text.RegularExpressions.Regex.Match(seedText, @"^Some\((?:0x)?([0-9A-Fa-f]{1,16})\)$");
             if (match.Success)
             {
                 if (!ulong.TryParse(match.Groups[1].Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out pathHashSeed))
