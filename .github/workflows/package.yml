@@ -38,7 +38,7 @@ jobs:
           dotnet publish src/PersianGameTranslator.App/PersianGameTranslator.App.csproj --configuration Release --runtime ${{ matrix.rid }} --self-contained true "-p:PlatformTarget=$platform" -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -p:DebugSymbols=false --output publish
           if ($LASTEXITCODE -ne 0) { throw "Publish failed for ${{ matrix.rid }}" }
 
-      - name: Add install notes, offline restore helper, and package
+      - name: Add install notes, offline recovery helper, and package
         shell: pwsh
         run: |
           @'
@@ -59,10 +59,11 @@ jobs:
           $archive = $null
           $applied = New-Object 'System.Collections.Generic.List[object]'
 
-          function Get-SafePath([string]$Base, [string]$Relative) {
+          function Get-SafePath {
+              param([string]$Base, [string]$Relative)
               $fullBase = [IO.Path]::GetFullPath($Base)
               $fullPath = [IO.Path]::GetFullPath((Join-Path $fullBase $Relative))
-              $prefix = $fullBase.TrimEnd('\') + '\'
+              $prefix = $fullBase.TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
               if (-not $fullPath.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) {
                   throw "Rejected path outside allowed folder: $Relative"
               }
@@ -73,53 +74,21 @@ jobs:
               $archive = [IO.Compression.ZipFile]::OpenRead($archivePath)
               $manifestEntry = $archive.GetEntry('backup-info.json')
               if ($null -eq $manifestEntry) { throw 'Backup manifest is missing.' }
-              $reader = New-Object IO.StreamReader($manifestEntry.Open())
+              $reader = New-Object System.IO.StreamReader -ArgumentList @($manifestEntry.Open())
               try { $manifest = $reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Dispose() }
               if ($null -eq $manifest.Files -or $manifest.Files.Count -eq 0) { throw 'Backup contains no files.' }
 
               $seen = @{}
               foreach ($item in $manifest.Files) {
                   $relative = ([string]$item.RelativePath).Replace('/', '\')
-                  if ([string]::IsNullOrWhiteSpace($relative) -or [IO.Path]::IsPathRooted($relative) -or $relative -match '(^|\\)\.\.?($|\\)') {
+                  $segments = $relative -split '\\'
+                  if ([string]::IsNullOrWhiteSpace($relative) -or [IO.Path]::IsPathRooted($relative) -or
+                      ($segments -contains '..') -or ($segments -contains '.') -or ($segments -contains '')) {
                       throw "Rejected unsafe backup path: $relative"
                   }
                   if ($seen.ContainsKey($relative)) { throw "Duplicate backup path: $relative" }
                   $seen[$relative] = $true
-                  if ([string]$item.Sha256 -notmatch '^[A-Fa-f0-9]{64}
-          PersianGameTranslator - Preview build
-          Architecture: ${{ matrix.rid }}
-
-          INSTALL
-          1. Extract this ZIP to a folder.
-          2. Run PersianGameTranslator.exe.\n\n          OFFLINE RECOVERY IF THE APP WILL NOT START\n          Run PowerShell from this folder:\n          .\\restore-backup.ps1 -BackupZip "C:\\path\\backup.zip" -GameRoot "C:\\path\\to\\game"
-
-          CURRENT CAPABILITIES
-          - Read-only game scan and engine detection.
-          - Finds readable loose-text candidates.
-          - Creates SHA-256 verified backups of candidate files.
-          - Restores those files from a verified backup.\n          - Includes a separate PowerShell recovery script if the app itself will not start.
-
-          IMPORTANT LIMITATION
-          This preview does NOT yet perform automatic translation or unpack encrypted game archives.
-          Unreal PAK/IoStore content is detected and reported, not extracted or modified.
-          Always create a backup before changing game files.
-          "@ | Set-Content -Path publish/INSTALL.txt -Encoding UTF8
-
-          $zip = "PersianGameTranslator-${{ matrix.rid }}.zip"
-          Compress-Archive -Path publish/* -DestinationPath $zip -Force
-          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
-          "$hash  $zip" | Set-Content "$zip.sha256" -Encoding ASCII
-
-      - name: Upload portable package
-        uses: actions/upload-artifact@v4
-        with:
-          name: PersianGameTranslator-${{ matrix.rid }}
-          path: |
-            PersianGameTranslator-${{ matrix.rid }}.zip
-            PersianGameTranslator-${{ matrix.rid }}.zip.sha256
-          if-no-files-found: error
-          retention-days: 30
-) { throw "Invalid SHA-256 in manifest: $relative" }
+                  if ([string]$item.Sha256 -notmatch '^[A-Fa-f0-9]{64}$') { throw "Invalid SHA-256 in manifest: $relative" }
 
                   $entry = $archive.GetEntry(([string]$item.RelativePath).Replace('\', '/'))
                   if ($null -eq $entry -or $entry.Length -ne [long]$item.Length) { throw "Missing or wrong-sized archive entry: $relative" }
@@ -133,8 +102,9 @@ jobs:
               $archive = $null
 
               $files = @(Get-ChildItem -LiteralPath $staged -File -Recurse)
+              $stagedPrefix = [IO.Path]::GetFullPath($staged).TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
               foreach ($file in $files) {
-                  $relative = [IO.Path]::GetRelativePath($staged, $file.FullName)
+                  $relative = $file.FullName.Substring($stagedPrefix.Length)
                   $target = Get-SafePath $root $relative
                   New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force | Out-Null
                   $previous = $null
@@ -154,7 +124,7 @@ jobs:
               for ($i = $applied.Count - 1; $i -ge 0; $i--) {
                   $item = $applied[$i]
                   try {
-                      if ($item.Previous -and (Test-Path -LiteralPath $item.Previous)) {
+                      if ($null -ne $item.Previous -and (Test-Path -LiteralPath $item.Previous)) {
                           Copy-Item -LiteralPath $item.Previous -Destination $item.Target -Force
                       } elseif (Test-Path -LiteralPath $item.Target) {
                           Remove-Item -LiteralPath $item.Target -Force
@@ -170,7 +140,6 @@ jobs:
           '@ | Set-Content -Path publish/restore-backup.ps1 -Encoding UTF8
 
           @"
-
           PersianGameTranslator - Preview build
           Architecture: ${{ matrix.rid }}
 
@@ -178,11 +147,16 @@ jobs:
           1. Extract this ZIP to a folder.
           2. Run PersianGameTranslator.exe.
 
+          OFFLINE RECOVERY IF THE APP WILL NOT START
+          Open PowerShell in this folder and run:
+          powershell -ExecutionPolicy Bypass -File .\restore-backup.ps1 -BackupZip "C:\path\backup.zip" -GameRoot "C:\path\to\game"
+
           CURRENT CAPABILITIES
           - Read-only game scan and engine detection.
           - Finds readable loose-text candidates.
           - Creates SHA-256 verified backups of candidate files.
           - Restores those files from a verified backup.
+          - Includes a separate PowerShell recovery script if the app itself will not start.
 
           IMPORTANT LIMITATION
           This preview does NOT yet perform automatic translation or unpack encrypted game archives.
