@@ -10,5 +10,6 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Games/engine-profiles.json" />
+    <EmbeddedResource Include="Games/engine-adapter-catalog.json" />
   </ItemGroup>
 </Project>
