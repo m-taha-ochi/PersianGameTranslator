@@ -1,0 +1,95 @@
+using System.Diagnostics;
+using System.Text;
+
+namespace PersianGameTranslator.Core.Games;
+
+public sealed record UnrealPakModBuildResult(string OutputPak, string PakVersion, string MountPoint, int FilesPacked);
+
+/// <summary>Builds a separate Unreal patch PAK using repak. It never edits the source archive.</summary>
+public sealed class UnrealPakModBuilder
+{
+    public async Task<UnrealPakModBuildResult> BuildPatchAsync(
+        string repakExecutable, string sourcePak, string patchFilesDirectory, string outputPak,
+        CancellationToken cancellationToken = default)
+    {
+        if (!File.Exists(repakExecutable)) throw new FileNotFoundException("repak.exe was not found.", repakExecutable);
+        if (!File.Exists(sourcePak)) throw new FileNotFoundException("Source PAK was not found.", sourcePak);
+        if (!Directory.Exists(patchFilesDirectory)) throw new DirectoryNotFoundException("Patch staging folder was not found.");
+        var patchRoot = Path.GetFullPath(patchFilesDirectory);
+        var files = Directory.EnumerateFiles(patchRoot, "*", SearchOption.AllDirectories).ToArray();
+        if (files.Length == 0) throw new InvalidOperationException("There are no translated binary resources to pack.");
+        if (!Path.GetFileName(outputPak).EndsWith("_P.pak", StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException("Patch PAK filename must end with _P.pak.", nameof(outputPak));
+
+        var info = await RunAsync(repakExecutable, new[] { "info", Path.GetFullPath(sourcePak) }, cancellationToken);
+        var version = ReadValue(info, "version");
+        var mountPoint = ReadValue(info, "mount point");
+        if (string.IsNullOrWhiteSpace(version) || !IsSupportedVersion(version))
+            throw new NotSupportedException("repak returned an unknown PAK version: " + version);
+        if (!IsSafeMountPoint(mountPoint))
+            throw new NotSupportedException("The source PAK mount point is not a supported Unreal relative mount path: " + mountPoint);
+
+        var fullOutput = Path.GetFullPath(outputPak);
+        Directory.CreateDirectory(Path.GetDirectoryName(fullOutput)!);
+        if (File.Exists(fullOutput)) throw new IOException("Output patch PAK already exists; choose a new output name.");
+        try
+        {
+            await RunAsync(repakExecutable, new[] { "pack", patchRoot, "-m", mountPoint, "--version", version, fullOutput }, cancellationToken);
+            if (!File.Exists(fullOutput) || new FileInfo(fullOutput).Length < 64)
+                throw new InvalidDataException("repak did not produce a valid-sized PAK output.");
+            var verifyInfo = await RunAsync(repakExecutable, new[] { "info", fullOutput }, cancellationToken);
+            if (!ReadValue(verifyInfo, "version").Equals(version, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("Built PAK version does not match the source PAK version.");
+            var listing = await RunAsync(repakExecutable, new[] { "list", "-s", "", fullOutput }, cancellationToken);
+            var expected = files.Select(f => Path.GetRelativePath(patchRoot, f).Replace('\\\\', '/')).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var listed = listing.Split(new[] { '\\r', '\\n' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(s => s.Trim().Replace('\\\\', '/')).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            if (expected.Any(path => !listed.Any(item => item.EndsWith(path, StringComparison.OrdinalIgnoreCase))))
+                throw new InvalidDataException("Built PAK verification did not find every staged file.");
+            return new(fullOutput, version, mountPoint, files.Length);
+        }
+        catch
+        {
+            if (File.Exists(fullOutput)) File.Delete(fullOutput);
+            throw;
+        }
+    }
+
+    private static bool IsSupportedVersion(string version) => version is
+        "V1" or "V2" or "V3" or "V4" or "V5" or "V6" or "V7" or "V8A" or "V8B" or "V9" or "V10" or "V11";
+
+    private static bool IsSafeMountPoint(string mountPoint)
+    {
+        if (string.IsNullOrWhiteSpace(mountPoint) || !mountPoint.StartsWith("../../../", StringComparison.Ordinal)) return false;
+        if (mountPoint.Contains('\\\\') || mountPoint.Contains(':')) return false;
+        return !mountPoint.Split('/').Any(part => part is "." or ".." && part != "..");
+    }
+
+    private static string ReadValue(string output, string key)
+    {
+        foreach (var line in output.Split(new[] { '\\r', '\\n' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var split = line.IndexOf(':');
+            if (split > 0 && line[..split].Trim().Equals(key, StringComparison.OrdinalIgnoreCase))
+                return line[(split + 1)..].Trim().TrimEnd('/');
+        }
+        return string.Empty;
+    }
+
+    private static async Task<string> RunAsync(string executable, IEnumerable<string> arguments, CancellationToken token)
+    {
+        var start = new ProcessStartInfo(executable)
+        { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
+        foreach (var argument in arguments) start.ArgumentList.Add(argument);
+        using var process = new Process { StartInfo = start };
+        if (!process.Start()) throw new InvalidOperationException("Could not start repak.");
+        var stdout = process.StandardOutput.ReadToEndAsync(token);
+        var stderr = process.StandardError.ReadToEndAsync(token);
+        await process.WaitForExitAsync(token);
+        var output = await stdout;
+        var error = await stderr;
+        if (process.ExitCode != 0)
+            throw new InvalidOperationException($"repak failed ({process.ExitCode}): {error} {output}".Trim());
+        return output + Environment.NewLine + error;
+    }
+}
