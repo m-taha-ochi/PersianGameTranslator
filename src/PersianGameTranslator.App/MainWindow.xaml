@@ -218,7 +218,7 @@
                         <StackPanel>
                             <TextBlock Text="مرحله ۴ از ۴" Foreground="#FF9B70FF" FontWeight="SemiBold"/>
                             <TextBlock Text="نصب ترجمه" Style="{StaticResource SectionTitle}" Margin="0,7,0,0"/>
-                            <TextBlock Text="پیش از هر تغییری، نسخه پشتیبان قابل بازیابی ساخته و صحت آن بررسی می‌شود." Style="{StaticResource BodyText}" Margin="0,8,0,0"/>
+                            <TextBlock Text="پیش از نصب فایل‌های متنی مستقل، نسخه پشتیبان قابل بازیابی ساخته و صحت آن بررسی می‌شود. پچ PAK و خروجی کامل IoStore در پوشه کاری ساخته می‌شوند اما این دکمه آن‌ها را روی بازی نصب نمی‌کند." Style="{StaticResource BodyText}" Margin="0,8,0,0"/>
                         </StackPanel>
                         <Border Grid.Row="1" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="16" Padding="22" Margin="0,25,0,20">
                             <StackPanel VerticalAlignment="Center">
