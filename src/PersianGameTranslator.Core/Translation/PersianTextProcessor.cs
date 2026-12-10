@@ -18,7 +18,7 @@ public static partial class PersianTextProcessor
 
     private static readonly Regex MultiSpace = new(@"[ \t]{2,}", RegexOptions.Compiled);
     private static readonly Regex SpaceBeforePunctuation = new(@"\s+([،؛؟.!:])", RegexOptions.Compiled);
-    private static readonly Regex SpaceAfterPunctuation = new(@"([،؛؟.!:])(?=\S)", RegexOptions.Compiled);
+    private static readonly Regex SpaceAfterPunctuation = new(@"([،؛؟.!:])(?=[\u0600-\u06FF])", RegexOptions.Compiled);
     private static readonly Regex MiPrefix = new(@"(?<![\p{L}\u200c])(ن?می)(?=[\p{L}])", RegexOptions.Compiled);
     private static readonly Regex PluralSuffix = new(@"(?<=[\p{L}]) (ها|های|هایی|تر|ترین)\b", RegexOptions.Compiled);
 
