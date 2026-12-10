@@ -19,6 +19,27 @@ jobs:
       - name: Install stable Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
+      - name: Fetch pinned retoc source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $retocSource = Join-Path $env:RUNNER_TEMP 'retoc-source'
+          New-Item -ItemType Directory -Force -Path $retocSource | Out-Null
+          git -C $retocSource init
+          if ($LASTEXITCODE -ne 0) { throw 'Could not initialize the pinned retoc source checkout.' }
+          git -C $retocSource remote add origin https://github.com/trumank/retoc.git
+          if ($LASTEXITCODE -ne 0) { throw 'Could not configure the retoc source remote.' }
+          git -C $retocSource fetch --depth 1 origin 885a8dae740cb1ce1e41ff2e74f67f9f0c118237
+          if ($LASTEXITCODE -ne 0) { throw 'Could not fetch the pinned retoc commit.' }
+          git -C $retocSource checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'Could not check out pinned retoc commit.' }
+
+      - name: Cache pinned retoc Rust dependencies and build output
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ${{ runner.temp }}/retoc-source -> target
+          cache-all-crates: true
+
       - name: Download and verify repak, build pinned retoc
         shell: pwsh
         run: |
@@ -41,13 +62,9 @@ jobs:
           Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/trumank/repak/v0.2.3/LICENSE-APACHE' -OutFile (Join-Path $tools 'repak-LICENSE-APACHE.txt')
 
           $retocSource = Join-Path $env:RUNNER_TEMP 'retoc-source'
-          git clone --filter=blob:none https://github.com/trumank/retoc.git $retocSource
-          if ($LASTEXITCODE -ne 0) { throw 'Could not clone retoc source.' }
-          git -C $retocSource checkout 885a8dae740cb1ce1e41ff2e74f67f9f0c118237
-          if ($LASTEXITCODE -ne 0) { throw 'Could not check out pinned retoc commit.' }
           Push-Location $retocSource
           try {
-            cargo build --release -p retoc_cli
+            cargo build --release --locked -p retoc_cli
             if ($LASTEXITCODE -ne 0) { throw 'Building retoc from the pinned source failed.' }
           } finally { Pop-Location }
           $retoc = Join-Path $retocSource 'target/release/retoc.exe'
