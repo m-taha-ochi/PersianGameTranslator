@@ -86,6 +86,57 @@ public partial class MainWindow : Window
         }
     }
 
+
+    private async void ExtractPak_Click(object sender, RoutedEventArgs e)
+    {
+        if (_lastScan is null)
+        {
+            MessageBox.Show("اول فایل EXE بازی را انتخاب و اسکن کن.", "استخراج PAK",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var dialog = new OpenFolderDialog
+        {
+            Title = "پوشه خروجی فایل‌های متنی استخراج‌شده را انتخاب کنید",
+            Multiselect = false
+        };
+        if (dialog.ShowDialog(this) != true) return;
+
+        try
+        {
+            IsEnabled = false;
+            var result = await new UnrealPakTextExtractor().ExtractTextFilesAsync(
+                _lastScan.RootPath, dialog.FolderName);
+            var report = new StringBuilder()
+                .AppendLine("استخراج آرشیوهای Unreal تمام شد.")
+                .AppendLine($"آرشیوهای PAK/IoStore: {result.ArchivesDiscovered:N0}")
+                .AppendLine($"فایل‌های شناسایی‌شده: {result.FilesDiscovered:N0}")
+                .AppendLine($"فایل‌های متنی استخراج‌شده: {result.TextFilesExtracted:N0}")
+                .AppendLine($"حجم خروجی: {result.BytesExtracted / 1024d / 1024d:F2} MB")
+                .AppendLine($"مسیر خروجی: {result.OutputDirectory}");
+            if (result.Warnings.Count > 0)
+            {
+                report.AppendLine().AppendLine("هشدارها:");
+                foreach (var warning in result.Warnings.Take(15))
+                    report.AppendLine("• " + warning);
+                if (result.Warnings.Count > 15)
+                    report.AppendLine($"… و {result.Warnings.Count - 15:N0} هشدار دیگر");
+            }
+            MessageBox.Show(report.ToString(), "گزارش استخراج PAK",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("استخراج PAK انجام نشد. اگر آرشیو رمزگذاری شده باشد، کلید معتبر بازی لازم است.\n\n" + ex.Message,
+                "خطای استخراج", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            IsEnabled = true;
+        }
+    }
+
     private async void CreateBackup_Click(object sender, RoutedEventArgs e)
     {
         if (_lastScan is null)
