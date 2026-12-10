@@ -150,57 +150,19 @@ public sealed class GameScanner
 
     private static GameEngine DetectEngine(string root, string exe, IReadOnlyList<string> files, out List<string> evidence)
     {
-        evidence = new List<string>();
-        var paths = files.Select(f => "/" + Path.GetRelativePath(root, f).Replace('\\', '/').TrimStart('/')).ToArray();
-        var exeName = Path.GetFileNameWithoutExtension(exe);
+        var relativePaths = files
+            .Select(file => Path.GetRelativePath(root, file).Replace('\\', '/'))
+            .Append(Path.GetFileName(exe))
+            .ToArray();
 
-        bool Has(string fragment) => paths.Any(p => p.Contains(fragment, StringComparison.OrdinalIgnoreCase));
-        bool HasFile(string name) => paths.Any(p => Path.GetFileName(p).Equals(name, StringComparison.OrdinalIgnoreCase));
-
-        if (Has("/globalgamemanagers") || Has("/unityplayer.dll") || Has("/il2cpp_data/"))
-        {
-            if (Has("/globalgamemanagers")) evidence.Add("Unity: *_Data/globalgamemanagers");
-            if (Has("/unityplayer.dll")) evidence.Add("Unity: UnityPlayer.dll");
-            if (Has("/il2cpp_data/")) evidence.Add("Unity: il2cpp_data");
-            return GameEngine.Unity;
-        }
-        if (Has("/content/paks/") || Has("/engine/binaries/") || HasFile(exeName + ".uproject"))
-        {
-            if (Has("/content/paks/")) evidence.Add("Unreal: Content/Paks");
-            if (Has("/engine/binaries/")) evidence.Add("Unreal: Engine/Binaries");
-            return GameEngine.UnrealEngine;
-        }
-        if (Has("/.godot/") || HasFile("project.godot") || Has("/godot.windows."))
-        {
-            evidence.Add("Godot project/runtime signature");
-            return GameEngine.Godot;
-        }
-        if (Has("/www/data/") || HasFile("rpg_core.js") || HasFile("rmmz_core.js"))
-        {
-            evidence.Add("RPG Maker: www/data or core runtime");
-            return GameEngine.RpgMaker;
-        }
-        if (HasFile("data.win") || Has("/data.win"))
-        {
-            evidence.Add("GameMaker: data.win");
-            return GameEngine.GameMaker;
-        }
-        if (HasFile("renpy.exe") || Has("/renpy/") || HasFile("script.rpa"))
-        {
-            evidence.Add("Ren'Py runtime/archive signature");
-            return GameEngine.RenPy;
-        }
-        if (HasFile("gameassembly.dll"))
-        {
-            evidence.Add("Unity IL2CPP runtime signature");
-            return GameEngine.Unity;
-        }
-        return GameEngine.Unknown;
+        var result = EngineDetectionProfile.Detect(relativePaths);
+        evidence = result.Evidence.ToList();
+        return result.Engine;
     }
 
     private static DetectionConfidence GetConfidence(GameEngine engine, int evidenceCount) =>
         engine == GameEngine.Unknown ? DetectionConfidence.Low :
-        evidenceCount >= 2 ? DetectionConfidence.High : DetectionConfidence.Medium;
+        evidenceCount >= 3 ? DetectionConfidence.High : DetectionConfidence.Medium;
 
     private static bool LooksRelevant(string relativePath)
     {
