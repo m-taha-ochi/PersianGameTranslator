@@ -14,6 +14,12 @@ public partial class MainWindow : Window
 
     public MainWindow() => InitializeComponent();
 
+    private void PersianTools_Click(object sender, RoutedEventArgs e)
+    {
+        var window = new PersianTextToolsWindow { Owner = this };
+        window.ShowDialog();
+    }
+
     private async void SelectGameFolder_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new OpenFileDialog
