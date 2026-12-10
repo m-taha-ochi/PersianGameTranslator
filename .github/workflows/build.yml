@@ -2,30 +2,110 @@ name: Build
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
-    name: Build (${{ matrix.arch }})
+    name: Build and test (${{ matrix.arch }})
     runs-on: windows-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         arch: [x86, x64]
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
       - name: Setup .NET 10
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - name: Restore
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~\\.nuget\\packages
+          key: ${{ runner.os }}-nuget-${{ matrix.arch }}-${{ hashFiles('**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-${{ matrix.arch }}-
+            ${{ runner.os }}-nuget-
+
+      - name: Restore solution
         run: dotnet restore PersianGameTranslator.sln
+
+      - name: Run available tests
+        id: tests
+        shell: pwsh
+        run: |
+          $projects = @(Get-ChildItem -Path . -Recurse -Filter *.csproj |
+            Where-Object { $_.Name -match '\\.Tests?\\.csproj$' })
+
+          "test_projects=$($projects.Count -gt 0)" >> $env:GITHUB_OUTPUT
+
+          if ($projects.Count -eq 0) {
+            Write-Host "No test projects found. Test execution is skipped."
+            exit 0
+          }
+
+          foreach ($project in $projects) {
+            Write-Host "Testing $($project.FullName)"
+            & dotnet restore $project.FullName
+            if ($LASTEXITCODE -ne 0) { throw "Restore failed for $($project.Name)" }
+
+            $trxName = "$($project.BaseName)-${{ matrix.arch }}.trx"
+            & dotnet test $project.FullName --configuration Release --no-restore "-p:PlatformTarget=${{ matrix.arch }}" --logger "trx;LogFileName=$trxName"
+            if ($LASTEXITCODE -ne 0) { throw "Tests failed for $($project.Name)" }
+          }
+
       - name: Build
-        run: dotnet build PersianGameTranslator.sln --configuration Release --no-restore -p:PlatformTarget=${{ matrix.arch }}
+        run: dotnet build PersianGameTranslator.sln --configuration Release --no-restore -p:PlatformTarget=${{ matrix.arch }} -p:ContinuousIntegrationBuild=true
+
+      - name: Upload build artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PersianGameTranslator-win-${{ matrix.arch }}
+          path: src/PersianGameTranslator.App/bin/Release/net10.0-windows/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Write job summary
+        if: always()
+        shell: pwsh
+        env:
+          ARCH: ${{ matrix.arch }}
+          COMMIT_SHA: ${{ github.sha }}
+          BUILD_STATUS: ${{ job.status }}
+          TEST_PROJECTS: ${{ steps.tests.outputs.test_projects }}
+          TEST_STATUS: ${{ steps.tests.outcome }}
+        run: |
+          $testResult = if ($env:TEST_PROJECTS -eq "true") {
+            "Test step: $($env:TEST_STATUS)"
+          } else {
+            "No test projects found; tests were not run."
+          }
+
+          @"
+          ## Windows build: $($env:ARCH)
+
+          | Item | Result |
+          |---|---|
+          | Architecture | $($env:ARCH) |
+          | Build job | $($env:BUILD_STATUS) |
+          | Tests | $testResult |
+          | Commit | `$($env:COMMIT_SHA)` |
+          "@ | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
