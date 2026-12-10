@@ -1,7 +1,7 @@
 <Window x:Class="PersianGameTranslator.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="PersianGameTranslator" Width="1480" Height="900"
+        Title="PersianGameTranslator" Icon="Assets/PersianGameTranslator.ico" Width="1480" Height="900"
         MinWidth="1120" MinHeight="720" WindowStartupLocation="CenterScreen"
         WindowStyle="None" ResizeMode="CanResize"
         Background="#FF080D1C" Foreground="#FFF4F3FF"
