@@ -21,7 +21,45 @@ public partial class MainWindow : Window
     private string? _backupDirectory;
     private static readonly HttpClient UpdateClient = new() { Timeout = TimeSpan.FromSeconds(5) };
 
-    public MainWindow() => InitializeComponent();
+    public MainWindow()
+    {
+        InitializeComponent();
+        LoadSettings();
+    }
+
+    private string SettingsFilePath => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+        "PersianGameTranslator", "settings.json");
+
+    private void LoadSettings()
+    {
+        try
+        {
+            if (File.Exists(SettingsFilePath))
+            {
+                using var document = JsonDocument.Parse(File.ReadAllText(SettingsFilePath));
+                if (document.RootElement.TryGetProperty("BackupDirectory", out var pathElement))
+                    _backupDirectory = pathElement.GetString();
+            }
+        }
+        catch
+        {
+            _backupDirectory = null;
+        }
+
+        BackupPathText.Text = string.IsNullOrWhiteSpace(_backupDirectory)
+            ? "مسیر پیش‌فرض پوشه کاربری ویندوز"
+            : _backupDirectory;
+    }
+
+    private void SaveSettings()
+    {
+        var directory = Path.GetDirectoryName(SettingsFilePath)!;
+        Directory.CreateDirectory(directory);
+        File.WriteAllText(SettingsFilePath,
+            JsonSerializer.Serialize(new { BackupDirectory = _backupDirectory },
+                new JsonSerializerOptions { WriteIndented = true }));
+    }
 
     private void TitleBar_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
@@ -408,6 +446,7 @@ public partial class MainWindow : Window
         if (dialog.ShowDialog(this) != true) return;
         _backupDirectory = dialog.FolderName;
         BackupPathText.Text = _backupDirectory;
+        SaveSettings();
     }
 
     private void OpenGitHub_Click(object sender, RoutedEventArgs e)
