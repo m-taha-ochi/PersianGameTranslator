@@ -64,9 +64,20 @@ public sealed class UnrealLocresTsvTranslator
         return new(rows.Count, fullOutput);
     }
 
-    private static string Unescape(string value) => value
-        .Replace("\\t", "\t").Replace("\\r", "\r").Replace("\\n", "\n")
-        .Replace("\\\\", "\\");
+    private static string Unescape(string value)
+    {
+        var builder = new StringBuilder(value.Length);
+        for (var i = 0; i < value.Length; i++)
+        {
+            if (value[i] == '\\\\' && i + 1 < value.Length)
+            {
+                var next = value[++i];
+                builder.Append(next switch { 't' => '\\t', 'r' => '\\r', 'n' => '\\n', '\\\\' => '\\\\', _ => next });
+            }
+            else builder.Append(value[i]);
+        }
+        return builder.ToString();
+    }
 
     private static string Escape(string value) => value
         .Replace("\\", "\\\\").Replace("\t", "\\t")
