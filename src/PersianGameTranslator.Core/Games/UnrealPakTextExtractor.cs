@@ -1,5 +1,7 @@
 using System.Text;
 using CUE4Parse.FileProvider;
+using CUE4Parse.UE4.Localization;
+using CUE4Parse.UE4.Readers;
 using CUE4Parse.UE4.Versions;
 
 namespace PersianGameTranslator.Core.Games;
@@ -13,8 +15,8 @@ public sealed record UnrealPakExtractionResult(
     IReadOnlyList<string> Warnings);
 
 /// <summary>
-/// Read-only extraction of text-like resources from Unreal Engine PAK/IoStore containers.
-/// Uses CUE4Parse for archive parsing; it never writes back into game archives.
+/// Read-only extraction of text-like resources and Unreal .locres localization tables
+/// from Unreal Engine PAK/IoStore containers. Original game archives are never modified.
 /// </summary>
 public sealed class UnrealPakTextExtractor
 {
@@ -68,7 +70,9 @@ public sealed class UnrealPakTextExtractor
         }
 
         var files = provider.Files.Values
-            .Where(file => !file.IsHidden && TextExtensions.Contains("." + file.Extension.TrimStart('.')))
+            .Where(file => !file.IsHidden &&
+                (TextExtensions.Contains("." + file.Extension.TrimStart('.')) ||
+                 file.Extension.Equals("locres", StringComparison.OrdinalIgnoreCase)))
             .OrderBy(file => file.Path, StringComparer.OrdinalIgnoreCase)
             .ToArray();
 
@@ -91,8 +95,32 @@ public sealed class UnrealPakTextExtractor
             try
             {
                 var bytes = file.Read();
-                if (bytes.LongLength > MaxSingleFileBytes || !LooksLikeText(bytes))
-                    continue;
+                var isLocRes = file.Extension.Equals("locres", StringComparison.OrdinalIgnoreCase);
+                byte[] outputBytes;
+
+                if (isLocRes)
+                {
+                    using var archive = new FByteArchive(file.Path, bytes, provider.Versions);
+                    var resource = new FTextLocalizationResource(archive);
+                    var builder = new StringBuilder();
+                    builder.AppendLine("namespace\tkey\tsource_text");
+                    foreach (var ns in resource.Entries.OrderBy(x => x.Key.Str, StringComparer.Ordinal))
+                    {
+                        foreach (var entry in ns.Value.OrderBy(x => x.Key.Str, StringComparer.Ordinal))
+                        {
+                            builder.Append(EscapeTsv(ns.Key.Str)).Append('\t')
+                                .Append(EscapeTsv(entry.Key.Str)).Append('\t')
+                                .Append(EscapeTsv(entry.Value.LocalizedString)).AppendLine();
+                        }
+                    }
+                    outputBytes = new UTF8Encoding(false).GetBytes(builder.ToString());
+                }
+                else
+                {
+                    if (!LooksLikeText(bytes))
+                        continue;
+                    outputBytes = bytes;
+                }
 
                 var relative = NormalizeVirtualPath(file.Path);
                 if (relative is null)
@@ -101,39 +129,52 @@ public sealed class UnrealPakTextExtractor
                     continue;
                 }
 
-                var target = Path.GetFullPath(Path.Combine(output, relative));
+                // Keep binary .locres data clearly separate from its editable TSV export.
+                var outputRelative = isLocRes ? relative + ".tsv" : relative;
+                var target = Path.GetFullPath(Path.Combine(output, outputRelative));
                 if (!IsSameOrChild(target, output))
                 {
                     warnings.Add("مسیر خارج از پوشه خروجی رد شد: " + file.Path);
                     continue;
                 }
 
+                if (outputBytes.LongLength > MaxSingleFileBytes ||
+                    totalBytes + outputBytes.LongLength > MaxTotalBytes)
+                {
+                    warnings.Add("خروجی از سقف ایمنی اندازه عبور کرد و نادیده گرفته شد: " + file.Path);
+                    continue;
+                }
+
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
                 if (File.Exists(target))
                 {
-                    warnings.Add("فایل هم‌نام از چند آرشیو پیدا شد؛ نسخه اول نگه داشته شد: " + relative);
+                    warnings.Add("فایل هم‌نام از چند آرشیو پیدا شد؛ نسخه اول نگه داشته شد: " + outputRelative);
                     continue;
                 }
 
                 using var stream = new FileStream(target, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-                stream.Write(bytes);
+                stream.Write(outputBytes);
                 extracted++;
-                totalBytes += bytes.LongLength;
+                totalBytes += outputBytes.LongLength;
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or NotSupportedException)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 warnings.Add($"استخراج {file.Path} ناموفق بود: {ex.Message}");
             }
         }
 
         if (files.Length == 0)
-            warnings.Add("فایل متنی با پسوندهای پشتیبانی‌شده در آرشیوها پیدا نشد.");
+            warnings.Add("فایل متنی یا منبع Localization با پسوندهای پشتیبانی‌شده در آرشیوها پیدا نشد.");
         if (archiveCount == 0)
             warnings.Add("در پوشه انتخاب‌شده فایل PAK یا IoStore پیدا نشد.");
 
         return new UnrealPakExtractionResult(
             output, archiveCount, provider.Files.Count, extracted, totalBytes, warnings);
     }
+
+    private static string EscapeTsv(string? value) =>
+        (value ?? string.Empty).Replace("\\", "\\\\")
+            .Replace("\t", "\\t").Replace("\r", "\\r").Replace("\n", "\\n");
 
     private static bool LooksLikeText(byte[] bytes)
     {
