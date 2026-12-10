@@ -26,7 +26,7 @@ public sealed class UnrealPakModBuilder
         var sourcePaths = sourceListing.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
             .Select(s => s.Trim().Replace('\\', '/')).ToArray();
         var stagedPaths = files.Select(f => Path.GetRelativePath(patchRoot, f).Replace('\\', '/')).ToArray();
-        if (!stagedPaths.Any(path => sourcePaths.Any(item => item.EndsWith(path, StringComparison.OrdinalIgnoreCase))))
+        if (!stagedPaths.All(path => sourcePaths.Any(item => item.EndsWith(path, StringComparison.OrdinalIgnoreCase))))
             throw new InvalidDataException("The selected source PAK does not contain any staged virtual path; choose the archive that owns the localization resource.");
 
         if (File.Exists(Path.ChangeExtension(sourcePak, ".sig")))
