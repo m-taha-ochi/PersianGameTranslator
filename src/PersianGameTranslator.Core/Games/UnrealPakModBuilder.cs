@@ -20,20 +20,34 @@ public sealed class UnrealPakModBuilder
         if (files.Length == 0) throw new InvalidOperationException("There are no translated binary resources to pack.");
         if (!Path.GetFileName(outputPak).EndsWith("_P.pak", StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("Patch PAK filename must end with _P.pak.", nameof(outputPak));
-
-        var sourceListing = await RunAsync(repakExecutable,
-            new[] { "list", "-s", "", Path.GetFullPath(sourcePak) }, cancellationToken, useGameKey: true);
-        var sourcePaths = sourceListing.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
-            .Select(s => s.Trim().Replace('\\', '/')).ToArray();
-        var stagedPaths = files.Select(f => Path.GetRelativePath(patchRoot, f).Replace('\\', '/')).ToArray();
-        if (!stagedPaths.All(path => sourcePaths.Any(item => item.EndsWith(path, StringComparison.OrdinalIgnoreCase))))
-            throw new InvalidDataException("The selected source PAK does not contain any staged virtual path; choose the archive that owns the localization resource.");
-
         if (File.Exists(Path.ChangeExtension(sourcePak, ".sig")))
             throw new NotSupportedException("The source PAK has a detached signature file; this builder does not generate signed PAK signatures.");
+
         var info = await RunAsync(repakExecutable, new[] { "info", Path.GetFullPath(sourcePak) }, cancellationToken, useGameKey: true);
         var version = ReadValue(info, "version");
         var mountPoint = ReadValue(info, "mount point");
+        if (string.IsNullOrWhiteSpace(version) || !IsSupportedVersion(version))
+            throw new NotSupportedException("repak returned an unknown PAK version: " + version);
+        if (!IsSafeMountPoint(mountPoint))
+            throw new NotSupportedException("The source PAK mount point is not a supported Unreal relative mount path: " + mountPoint);
+
+        // repak list strips the standard ../../../ prefix. Decide whether CUE4Parse
+        // exported paths relative to the game root or relative to this PAK mount point.
+        var sourceListing = await RunAsync(repakExecutable, new[] { "list", Path.GetFullPath(sourcePak) }, cancellationToken, useGameKey: true);
+        var sourcePaths = sourceListing.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(NormalizeStagedPath).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var stagedPaths = files.Select(f => NormalizeStagedPath(Path.GetRelativePath(patchRoot, f))).ToArray();
+        var mountRelative = mountPoint[9..].Trim('/');
+        var pathsAreRootRelative = stagedPaths.All(sourcePaths.Contains);
+        var pathsAreMountRelative = stagedPaths.All(path =>
+            sourcePaths.Contains(string.IsNullOrEmpty(mountRelative) ? path : mountRelative + "/" + path));
+        if (!pathsAreRootRelative && !pathsAreMountRelative)
+            throw new InvalidDataException("Staged virtual paths do not all match the selected source PAK and its mount point.");
+        var patchMountPoint = pathsAreRootRelative ? "../../../" : mountPoint;
+        var expectedOutputPaths = pathsAreRootRelative
+            ? stagedPaths
+            : stagedPaths.Select(path => string.IsNullOrEmpty(mountRelative) ? path : mountRelative + "/" + path).ToArray();
+
         var pathHashSeed = 0UL;
         if (version is "V10" or "V11")
         {
@@ -50,37 +64,33 @@ public sealed class UnrealPakModBuilder
             else if (!seedText.Equals("None", StringComparison.OrdinalIgnoreCase))
                 pathHashSeed = ulong.Parse(seedText, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
         }
-        if (string.IsNullOrWhiteSpace(version) || !IsSupportedVersion(version))
-            throw new NotSupportedException("repak returned an unknown PAK version: " + version);
-        if (!IsSafeMountPoint(mountPoint))
-            throw new NotSupportedException("The source PAK mount point is not a supported Unreal relative mount path: " + mountPoint);
 
         var fullOutput = Path.GetFullPath(outputPak);
         Directory.CreateDirectory(Path.GetDirectoryName(fullOutput)!);
         if (File.Exists(fullOutput)) throw new IOException("Output patch PAK already exists; choose a new output name.");
         try
         {
-            await RunAsync(repakExecutable, new[] { "pack", patchRoot, "-m", mountPoint, "--version", version, "-s", pathHashSeed.ToString(CultureInfo.InvariantCulture), fullOutput }, cancellationToken);
+            await RunAsync(repakExecutable, new[] { "pack", patchRoot, "-m", patchMountPoint, "--version", version, "-s", pathHashSeed.ToString(CultureInfo.InvariantCulture), fullOutput }, cancellationToken);
             if (!File.Exists(fullOutput) || new FileInfo(fullOutput).Length < 64)
                 throw new InvalidDataException("repak did not produce a valid-sized PAK output.");
             var verifyInfo = await RunAsync(repakExecutable, new[] { "info", fullOutput }, cancellationToken);
             if (!ReadValue(verifyInfo, "version").Equals(version, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("Built PAK version does not match the source PAK version.");
-            if (!ReadValue(verifyInfo, "mount point").Equals(mountPoint, StringComparison.Ordinal))
-                throw new InvalidDataException("Built PAK mount point does not match the source PAK mount point.");
+            if (!ReadValue(verifyInfo, "mount point").Equals(patchMountPoint, StringComparison.Ordinal))
+                throw new InvalidDataException("Built PAK mount point does not match the selected patch mount point.");
             if (version is "V10" or "V11")
             {
                 var builtSeed = ReadValue(verifyInfo, "path hash seed");
                 if (!builtSeed.Contains(pathHashSeed.ToString("X", CultureInfo.InvariantCulture), StringComparison.OrdinalIgnoreCase))
                     throw new InvalidDataException("Built PAK path hash seed does not match the source PAK.");
             }
-            var listing = await RunAsync(repakExecutable, new[] { "list", "-s", "", fullOutput }, cancellationToken);
-            var expected = files.Select(f => Path.GetRelativePath(patchRoot, f).Replace('\', '/')).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var listing = await RunAsync(repakExecutable, new[] { "list", fullOutput }, cancellationToken);
+            var expected = expectedOutputPaths.ToHashSet(StringComparer.OrdinalIgnoreCase);
             var listed = listing.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
-                .Select(s => s.Trim().Replace('\', '/')).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            if (expected.Any(path => !listed.Any(item => item.EndsWith(path, StringComparison.OrdinalIgnoreCase))))
+                .Select(NormalizeStagedPath).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            if (expected.Any(path => !listed.Contains(path)))
                 throw new InvalidDataException("Built PAK verification did not find every staged file.");
-            return new(fullOutput, version, mountPoint, files.Length);
+            return new(fullOutput, version, patchMountPoint, files.Length);
         }
         catch
         {
@@ -89,13 +99,22 @@ public sealed class UnrealPakModBuilder
         }
     }
 
+    private static string NormalizeStagedPath(string path)
+    {
+        var normalized = path.Replace('\\', '/').Trim('/');
+        var segments = normalized.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (segments.Length == 0 || segments.Any(part => part is "." or ".." || part.Contains(':')))
+            throw new InvalidDataException("Unsafe PAK virtual path: " + path);
+        return string.Join('/', segments);
+    }
+
     private static bool IsSupportedVersion(string version) => version is
         "V1" or "V2" or "V3" or "V4" or "V5" or "V6" or "V7" or "V8A" or "V8B" or "V9" or "V10" or "V11";
 
     private static bool IsSafeMountPoint(string mountPoint)
     {
         if (string.IsNullOrWhiteSpace(mountPoint) || !mountPoint.StartsWith("../../../", StringComparison.Ordinal)) return false;
-        if (mountPoint.Contains('\') || mountPoint.Contains(':')) return false;
+        if (mountPoint.Contains('\\') || mountPoint.Contains(':')) return false;
         var segments = mountPoint.Split('/', StringSplitOptions.RemoveEmptyEntries);
         if (segments.Length < 3 || segments[0] != ".." || segments[1] != ".." || segments[2] != "..")
             return false;
