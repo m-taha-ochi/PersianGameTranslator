@@ -47,6 +47,13 @@ public partial class MainWindow : Window
             if (result.TextCandidates.Count > 25)
                 report.AppendLine($"… و {result.TextCandidates.Count - 25:N0} فایل دیگر");
 
+            if (result.PakArchives.Count > 0)
+            {
+                report.AppendLine().AppendLine("بررسی آرشیوهای PAK:");
+                foreach (var pak in result.PakArchives)
+                    report.AppendLine($"• {Path.GetFileName(pak.Path)} | {pak.SizeBytes / 1024d / 1024d / 1024d:F2} GB | {pak.IndexStatus} | نسخه: {pak.PakVersion?.ToString() ?? \"نامشخص\"}").AppendLine($"  {pak.Message}");
+            }
+
             if (result.Warnings.Count > 0)
             {
                 report.AppendLine().AppendLine("هشدارها:");
