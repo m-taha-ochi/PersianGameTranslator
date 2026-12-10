@@ -33,6 +33,7 @@ public sealed class UnrealPakPatchInstaller
             throw new IOException("There is not enough free space to stage the patch safely.");
 
         var temporary = destination + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        var movedIntoGame = false;
         try
         {
             await using (var input = new FileStream(patch, FileMode.Open, FileAccess.Read, FileShare.Read, 1024 * 1024, true))
@@ -51,6 +52,7 @@ public sealed class UnrealPakPatchInstaller
 
             // Same-directory move is atomic on the game volume. No source archive is replaced.
             File.Move(temporary, destination, overwrite: false);
+            movedIntoGame = true;
             await using var installed = new FileStream(destination, FileMode.Open, FileAccess.Read, FileShare.Read, 1024 * 1024, true);
             var installedHash = await SHA256.HashDataAsync(installed, cancellationToken);
             await using var original = new FileStream(patch, FileMode.Open, FileAccess.Read, FileShare.Read, 1024 * 1024, true);
@@ -65,6 +67,7 @@ public sealed class UnrealPakPatchInstaller
         catch
         {
             if (File.Exists(temporary)) File.Delete(temporary);
+            if (movedIntoGame && File.Exists(destination)) File.Delete(destination);
             throw;
         }
     }
