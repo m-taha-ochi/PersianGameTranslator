@@ -4,7 +4,7 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PersianGameTranslator.App", "src\PersianGameTranslator.App\PersianGameTranslator.App.csproj", "{7A4E80D2-77B0-4A76-8D4C-8E9DAB77A101}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PersianGameTranslator.Core", "src\\PersianGameTranslator.Core\\PersianGameTranslator.Core.csproj", "{2C51D5F4-9D31-4F9B-A4A1-8C7A3F2B1102}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PersianGameTranslator.Core", "src\PersianGameTranslator.Core\PersianGameTranslator.Core.csproj", "{2C51D5F4-9D31-4F9B-A4A1-8C7A3F2B1102}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
