@@ -1,17 +1,15 @@
 name: Package Windows app
 
 on:
-  workflow_run:
-    workflows: ["Build"]
-    types: [completed]
+  push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   package:
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
     name: Windows installer (${{ matrix.rid }})
     runs-on: windows-latest
     timeout-minutes: 25
@@ -23,7 +21,6 @@ jobs:
       - name: Checkout tested commit
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
           persist-credentials: false
 
       - name: Setup .NET 10
@@ -41,6 +38,16 @@ jobs:
             Invoke-WebRequest -Uri "$base/fonts/ttf/$name" -OutFile "src/PersianGameTranslator.App/Assets/$name"
           }
           Invoke-WebRequest -Uri "$base/OFL.txt" -OutFile "src/PersianGameTranslator.App/Assets/OFL.txt"
+
+      - name: Run test suite before packaging
+        shell: pwsh
+        run: |
+          $projects = @(Get-ChildItem -Path . -Recurse -Filter *.Tests.csproj)
+          if ($projects.Count -eq 0) { throw "No test projects were discovered." }
+          foreach ($project in $projects) {
+            dotnet test $project.FullName --configuration Release
+            if ($LASTEXITCODE -ne 0) { throw "Tests failed for $($project.Name)" }
+          }
 
       - name: Publish self-contained single-file app
         shell: pwsh
@@ -151,7 +158,7 @@ jobs:
           '@ | Set-Content -Path publish/restore-backup.ps1 -Encoding UTF8
 
           @"
-          PersianGameTranslator - Preview build
+          PersianGameTranslator - Version 1.0.0
           Architecture: ${{ matrix.rid }}
 
           INSTALL
