@@ -179,27 +179,27 @@ Local AI models may be distributed separately to keep the main installer reasona
 
 📌 Project Status
 
-Current Stage: Core implementation and engine adapter development
+Current Stage: Windows application core and safe localization tooling
 
-The project is currently in the planning and design stage.
+Implemented and exposed in the Windows app:
+- [x] Read-only game scan and engine detection profiles.
+- [x] Unreal PAK/IoStore text extraction and supported `.locres` TSV export foundation.
+- [x] Persian typography normalization in the UI, including protected placeholders and URLs.
+- [x] Localization QA for placeholders and markup before saving approved translations.
+- [x] Local glossary and approved translation memory.
+- [x] SHA-256 verified backup and recovery foundation.
+- [x] x86/x64 build workflow and self-contained Setup.exe packaging workflow configured.
 
-- [x] Project concept defined
-- [x] Core feature requirements outlined
-- [x] Game engine targets identified
-- [x] Offline-first direction selected
-- [x] Hardware management principles defined
-- [x] Initial game scanner and engine profiles
-- [x] Unreal PAK/IoStore read-only extraction and `.locres` TSV export foundation
-- [x] Deterministic Persian typography processor
-- [x] Local glossary and approved translation-memory storage
-- [x] Initial source adapters for ten engine families
-- [ ] Integrate every adapter into the managed Windows host
-- [ ] Implement safe writers/repackers per format
-- [ ] Complete translation provider and offline dictionary strategy
-- [ ] Game compatibility testing and localization QA
-- [ ] Installer and release validation
+Still under development:
+- [ ] Semantic source-to-Persian translation. The normalizer improves Persian writing; it does not translate English sentences.
+- [ ] Editing exported Unreal TSV files and compiling valid `.locres` resources.
+- [ ] Safe PAK/IoStore rebuilding and game-specific load-order validation.
+- [ ] Full RTL shaping/font integration and in-game regression testing.
+- [ ] Compatibility verification against a real Hacker Simulator installation.
 
-This is a development preview. Several adapters are source-level prototypes and are not yet wired into the Windows UI. Full compatibility and translation are not yet complete.
+Engine adapter source files beyond the currently integrated Unreal extraction foundation remain prototypes. A configured installer pipeline is not the same as a verified release: Setup.exe availability will be confirmed only after the latest CI packaging run succeeds.
+
+This is a development preview. Compatibility and translation are not yet complete.
 
 ---
 
