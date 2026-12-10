@@ -119,7 +119,7 @@ public sealed class UnrealIoStoreRebuilder
         return string.Join('/', segments);
     }
 
-    private static async Task RunAsync(string executable, IEnumerable<string> arguments, CancellationToken token, bool useGameKey = false)
+    private static async Task<string> RunAsync(string executable, IEnumerable<string> arguments, CancellationToken token, bool useGameKey = false)
     {
         var start = new ProcessStartInfo(executable)
         { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
@@ -138,5 +138,6 @@ public sealed class UnrealIoStoreRebuilder
         var error = await stderr;
         if (process.ExitCode != 0)
             throw new InvalidOperationException($"retoc failed ({process.ExitCode}): {error} {output}".Trim());
+        return output;
     }
 }
