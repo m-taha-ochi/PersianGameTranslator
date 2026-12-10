@@ -282,7 +282,8 @@ public partial class MainWindow : Window
             _workspaceDirectory = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "PersianGameTranslator", "Workspace",
-                Path.GetFileNameWithoutExtension(_selectedExecutable));
+                Path.GetFileNameWithoutExtension(_selectedExecutable),
+                DateTime.UtcNow.ToString("yyyyMMdd-HHmmssfff"));
             Directory.CreateDirectory(_workspaceDirectory);
 
             var copied = 0;
