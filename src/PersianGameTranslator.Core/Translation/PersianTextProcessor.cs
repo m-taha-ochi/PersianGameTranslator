@@ -13,7 +13,7 @@ public sealed record PersianTextReport(string Text, IReadOnlyList<PersianTextIss
 public static class PersianTextProcessor
 {
     private static readonly Regex Protected = new(
-        @"\{\{.*?\}\}|\{[^{}]+\}|%\d*\$?[sdif]|<[^>]+>|\[[^\]]+\]|\\[nrt]",
+        @"https?://[^\s<>]+|www\.[^\s<>]+|\{\{.*?\}\}|\{[^{}]+\}|%\d*\$?[sdif]|<[^>]+>|\[[^\]]+\]|\\[nrt]",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     private static readonly Regex MultiSpace = new(@"[ \t]{2,}", RegexOptions.Compiled);
