@@ -6,7 +6,8 @@ The Core project now references [CUE4Parse](https://github.com/FabianFG/CUE4Pars
 
 The extraction service:
 - Reads Unreal PAK and IoStore containers through CUE4Parse.
-- Selects text-oriented extensions only: TXT, JSON, INI, CFG, CSV, TSV, XML, YAML, PO/POT, RPY, STRINGS and HTML.
+- Extracts text-oriented files: TXT, JSON, INI, CFG, CSV, TSV, XML, YAML, PO/POT, RPY, STRINGS and HTML.
+- Parses Unreal `.locres` resources with CUE4Parse and exports namespace/key/localized-text rows as UTF-8 TSV files (`.locres.tsv`) for review or translation.
 - Writes extracted resources to a user-selected folder outside the game installation.
 - Applies per-file (20 MiB), total (1 GiB) and file-count (100,000) limits.
 - Rejects traversal paths and never writes to or repacks the original game archives.
@@ -17,15 +18,15 @@ The extraction service:
 - This is an extraction stage, not yet a full PAK localization/repacking pipeline.
 - Encrypted archives require the legitimate AES key supplied by the game/developer. The app does not bypass encryption or bundle game keys.
 - Oodle or other optional compression codecs may require their compatible runtime support.
-- Unreal localization resources such as .locres are binary formats and are not treated as ordinary text files yet.
+- `.locres` is parsed and exported to TSV, but editing translations and rebuilding a valid `.locres` binary are not implemented yet.
 - Repacking, signature/hash validation after repacking, and game-specific load-order testing are not implemented in this stage.
 - Some games use custom Unreal forks, IoStore layouts, or per-title mappings; those need compatibility fixtures and explicit testing.
 
 ## Validation checklist
 
 1. Build both Windows architectures in GitHub Actions.
-2. Run the extractor against an unencrypted sample PAK containing TXT/JSON resources.
-3. Confirm extracted bytes match the source entries.
+2. Run the extractor against an unencrypted sample PAK containing TXT/JSON and `.locres` resources.
+3. Confirm ordinary text exports match source bytes and `.locres.tsv` rows match the parsed namespace/key/value entries.
 4. Confirm the original PAK/UTOC/UCAS files have unchanged hashes.
 5. Test an encrypted archive without a key and verify a clear, non-destructive error.
 6. Test UE4 and UE5 IoStore samples, including games with multiple containers.
