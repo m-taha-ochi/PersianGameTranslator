@@ -10,7 +10,7 @@ public sealed record PersianTextReport(string Text, IReadOnlyList<PersianTextIss
 /// Conservative, deterministic Persian typography and orthography normalization.
 /// This is not a machine translator: it never invents or replaces semantic content.
 /// </summary>
-public static partial class PersianTextProcessor
+public static class PersianTextProcessor
 {
     private static readonly Regex Protected = new(
         @"\{\{.*?\}\}|\{[^{}]+\}|%\d*\$?[sdif]|<[^>]+>|\[[^\]]+\]|\\[nrt]",
@@ -27,21 +27,21 @@ public static partial class PersianTextProcessor
         ArgumentNullException.ThrowIfNull(input);
         var issues = new List<PersianTextIssue>();
         var tokens = new List<string>();
-        var protectedText = Protected.Replace(input, m =>
+        var protectedText = Protected.Replace(input, match =>
         {
             var marker = $"\uE000PGT{tokens.Count:D5}\uE001";
-            tokens.Add(m.Value);
+            tokens.Add(match.Value);
             return marker;
         });
 
         var text = protectedText.Normalize(NormalizationForm.FormC);
-        text = ReplaceAndCount(text, "[يى]", "ی", "arabic-yeh", "حروف عربی «ي/ى» به «ی» فارسی تبدیل شد.", issues);
+        text = ReplaceAndCount(text, @"[يى]", "ی", "arabic-yeh", "حروف عربی «ي/ى» به «ی» فارسی تبدیل شد.", issues);
         text = ReplaceAndCount(text, "ك", "ک", "arabic-kaf", "کاف عربی به کاف فارسی تبدیل شد.", issues);
         text = ReplaceAndCount(text, "ـ", "", "tatweel", "کشیده‌های تزئینی حذف شد.", issues);
-        text = ReplaceAndCount(text, "[\u064b-\u065f\u0670]", "", "arabic-diacritics", "اعراب غیرضروری حذف شد.", issues);
+        text = ReplaceAndCount(text, @"[\u064b-\u065f\u0670]", "", "arabic-diacritics", "اعراب غیرضروری حذف شد.", issues);
         text = ReplaceAndCount(text, "[,،]", "،", "comma", "ویرگول یکدست شد.", issues);
         text = ReplaceAndCount(text, ";", "؛", "semicolon", "نقطه‌ویرگول فارسی شد.", issues);
-        text = ReplaceAndCount(text, "\?", "؟", "question-mark", "علامت سؤال فارسی شد.", issues);
+        text = ReplaceAndCount(text, @"\?", "؟", "question-mark", "علامت سؤال فارسی شد.", issues);
 
         var before = text;
         text = MiPrefix.Replace(text, "$1‌");
@@ -54,12 +54,13 @@ public static partial class PersianTextProcessor
         text = SpaceBeforePunctuation.Replace(text, "$1");
         text = SpaceAfterPunctuation.Replace(text, "$1 ");
         text = MultiSpace.Replace(text, " ");
-        text = Regex.Replace(text, "[ \t]+([\r\n])", "$1");
+        text = Regex.Replace(text, @"[ \t]+([\r\n])", "$1");
 
         if (convertDigits)
         {
             before = text;
-            text = Regex.Replace(text, "[0-9]", m => ((char)('۰' + (m.Value[0] - '0'))).ToString());
+            text = Regex.Replace(text, "[0-9]", match =>
+                ((char)('۰' + (match.Value[0] - '0'))).ToString());
             AddIssueIfChanged(before, text, "persian-digits", "رقم‌ها به رقم فارسی تبدیل شدند.", issues);
         }
 
@@ -73,12 +74,9 @@ public static partial class PersianTextProcessor
         string code, string message, ICollection<PersianTextIssue> issues)
     {
         var count = Regex.Matches(input, pattern).Count;
-        if (count > 0)
-        {
-            issues.Add(new PersianTextIssue(code, message, count));
-            return Regex.Replace(input, pattern, replacement);
-        }
-        return input;
+        if (count == 0) return input;
+        issues.Add(new PersianTextIssue(code, message, count));
+        return Regex.Replace(input, pattern, replacement);
     }
 
     private static void AddIssueIfChanged(string before, string after, string code, string message,
