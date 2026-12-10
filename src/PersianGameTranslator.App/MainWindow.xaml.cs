@@ -20,6 +20,26 @@ public partial class MainWindow : Window
 
     public MainWindow() => InitializeComponent();
 
+    private void TitleBar_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (e.ButtonState == System.Windows.Input.MouseButtonState.Pressed)
+        {
+            if (e.ClickCount == 2)
+                MaximizeWindow_Click(this, new RoutedEventArgs());
+            else
+                DragMove();
+        }
+    }
+
+    private void MinimizeWindow_Click(object sender, RoutedEventArgs e) =>
+        WindowState = WindowState.Minimized;
+
+    private void MaximizeWindow_Click(object sender, RoutedEventArgs e) =>
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+    private void CloseWindow_Click(object sender, RoutedEventArgs e) => Close();
+
+
 
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
