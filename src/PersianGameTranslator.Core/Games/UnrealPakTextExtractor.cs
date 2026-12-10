@@ -155,9 +155,22 @@ public sealed class UnrealPakTextExtractor
                     continue;
                 }
 
-                if (originalTarget is not null)
-                    File.WriteAllBytes(originalTarget, bytes);
-                File.WriteAllBytes(target, outputBytes);
+                var nonce = Guid.NewGuid().ToString("N");
+                var tempTarget = target + "." + nonce + ".tmp";
+                var tempOriginal = originalTarget is null ? null : originalTarget + "." + nonce + ".tmp";
+                try
+                {
+                    if (tempOriginal is not null) File.WriteAllBytes(tempOriginal, bytes);
+                    File.WriteAllBytes(tempTarget, outputBytes);
+                    if (tempOriginal is not null) File.Move(tempOriginal, originalTarget!);
+                    File.Move(tempTarget, target);
+                }
+                finally
+                {
+                    if (File.Exists(tempTarget)) File.Delete(tempTarget);
+                    if (tempOriginal is not null && File.Exists(tempOriginal)) File.Delete(tempOriginal);
+                    if (originalTarget is not null && !File.Exists(target) && File.Exists(originalTarget)) File.Delete(originalTarget);
+                }
                 extracted++;
                 totalBytes += requiredBytes;
             }
