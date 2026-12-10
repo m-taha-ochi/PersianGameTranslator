@@ -66,6 +66,8 @@ Support will be implemented through engine-specific adapters and compatibility t
 
 Actual compatibility may vary depending on game versions, file formats, encryption, and technical restrictions.
 
+The version-by-version implementation order, acceptance gates, and planned release targets are tracked in [Engine Compatibility Roadmap](docs/ENGINE_COMPATIBILITY_ROADMAP.md). The detailed research matrix is available in [Engine Forensics](docs/ENGINE_FORENSICS.md). A planned engine is not considered supported until its parser, writer, regression fixtures, and game validation meet the documented gates.
+
 ---
 
 🎯 Planned Launcher Compatibility
