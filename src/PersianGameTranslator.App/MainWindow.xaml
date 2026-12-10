@@ -243,6 +243,7 @@
                                     <TextBlock Text="مسیر پشتیبان‌ها" FontWeight="SemiBold" FontSize="16"/>
                                     <TextBlock x:Name="BackupPathText" Text="مسیر پیش‌فرض: پوشه کاربری ویندوز" Style="{StaticResource BodyText}" Margin="0,8,0,14"/>
                                     <Button Content="انتخاب مسیر پشتیبان" HorizontalAlignment="Left" Click="ChooseBackupPath_Click"/>
+                                    <Button Content="بازگردانی از پشتیبان" HorizontalAlignment="Left" Margin="0,10,0,0" Click="RestoreBackup_Click"/>
                                 </StackPanel>
                             </Border>
                         </StackPanel>
