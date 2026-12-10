@@ -139,7 +139,7 @@ public sealed class GameScanner
     private static GameEngine DetectEngine(string root, string exe, IReadOnlyList<string> files, out List<string> evidence)
     {
         evidence = new List<string>();
-        var paths = files.Select(f => Path.GetRelativePath(root, f).Replace('\\', '/')).ToArray();
+        var paths = files.Select(f => "/" + Path.GetRelativePath(root, f).Replace('\\', '/').TrimStart('/')).ToArray();
         var exeName = Path.GetFileNameWithoutExtension(exe);
 
         bool Has(string fragment) => paths.Any(p => p.Contains(fragment, StringComparison.OrdinalIgnoreCase));
