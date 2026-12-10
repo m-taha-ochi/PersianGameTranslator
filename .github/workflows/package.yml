@@ -176,12 +176,13 @@ jobs:
           - Read-only game scan with engine detection profiles for ten engine families.
           - Finds readable loose-text candidates.
           - Unreal PAK/IoStore read-only extraction and .locres TSV export foundation.
+          - OpenAI-compatible semantic translation of exported Unreal LOCRES TSV rows when PGT_OPENAI_API_KEY is configured.
           - Persian typography normalization, glossary storage, and approved translation memory in the core.
           - Creates SHA-256 verified backups and restores files from a verified backup.
           - Includes a separate PowerShell recovery script if the app itself will not start.
 
           IMPORTANT LIMITATIONS
-          - Semantic source-to-Persian translation is not implemented yet; the current build does not automatically translate game text.
+          - Semantic translation currently handles exported Unreal LOCRES TSV review tables only; it does not compile binary LOCRES or rebuild PAK/IoStore.
           - Engine detection is informational; most engine-specific adapters are prototypes and are not wired into the Windows UI.
           - Unreal PAK/IoStore write-back/repacking, .locres compilation, and complete RTL font injection are not implemented.
           - Encrypted archives may require a legitimate game-specific key.
