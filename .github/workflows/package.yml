@@ -2,9 +2,9 @@ name: Package Windows app
 
 on:
   push:
-    branches: [main]
+    branches: [main, v1.0-final-build]
   pull_request:
-    branches: [main]
+    branches: [main, v1.0-final-build]
   workflow_dispatch:
 
 permissions:
@@ -164,8 +164,9 @@ jobs:
           Architecture: ${{ matrix.rid }}
 
           INSTALL
-          1. Extract this ZIP to a folder.
-          2. Run PersianGameTranslator.exe.
+          1. Download the matching PersianGameTranslator-Setup-${{ matrix.rid }}.exe artifact from this workflow run.
+          2. Run Setup.exe and follow the installation wizard.
+          3. Launch PersianGameTranslator from the Start menu or desktop shortcut.
 
           OFFLINE RECOVERY IF THE APP WILL NOT START
           Open PowerShell in this folder and run:
@@ -180,9 +181,9 @@ jobs:
           - Includes a separate PowerShell recovery script if the app itself will not start.
 
           IMPORTANT LIMITATIONS
-          - Semantic source-to-Persian translation is not implemented yet; no model server or API key is required by the current core.
-          - Most native-language engine adapter sources are development prototypes and are not yet wired into the Windows UI.
-          - Format-specific write-back/repacking and complete RTL font injection are not implemented.
+          - Semantic source-to-Persian translation is not implemented yet; the current build does not automatically translate game text.
+          - Engine detection is informational; most engine-specific adapters are prototypes and are not wired into the Windows UI.
+          - Unreal PAK/IoStore write-back/repacking, .locres compilation, and complete RTL font injection are not implemented.
           - Encrypted archives may require a legitimate game-specific key.
           Always create a backup before changing game files.
           "@ | Set-Content -Path publish/INSTALL.txt -Encoding UTF8
