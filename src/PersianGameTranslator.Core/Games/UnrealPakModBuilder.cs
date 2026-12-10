@@ -66,6 +66,14 @@ public sealed class UnrealPakModBuilder
             var verifyInfo = await RunAsync(repakExecutable, new[] { "info", fullOutput }, cancellationToken);
             if (!ReadValue(verifyInfo, "version").Equals(version, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("Built PAK version does not match the source PAK version.");
+            if (!ReadValue(verifyInfo, "mount point").Equals(mountPoint, StringComparison.Ordinal))
+                throw new InvalidDataException("Built PAK mount point does not match the source PAK mount point.");
+            if (version is "V10" or "V11")
+            {
+                var builtSeed = ReadValue(verifyInfo, "path hash seed");
+                if (!builtSeed.Contains(pathHashSeed.ToString("X", CultureInfo.InvariantCulture), StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException("Built PAK path hash seed does not match the source PAK.");
+            }
             var listing = await RunAsync(repakExecutable, new[] { "list", "-s", "", fullOutput }, cancellationToken);
             var expected = files.Select(f => Path.GetRelativePath(patchRoot, f).Replace('\', '/')).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var listed = listing.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
