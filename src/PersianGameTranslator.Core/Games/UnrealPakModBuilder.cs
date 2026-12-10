@@ -47,7 +47,7 @@ public sealed class UnrealPakModBuilder
             else if (!seedText.Equals("None", StringComparison.OrdinalIgnoreCase) &&
                      !System.Text.RegularExpressions.Regex.IsMatch(seedText, "^[0-9A-Fa-f]{1,16}$"))
                 throw new InvalidDataException("Source PAK path hash seed is missing; refusing to build a potentially incompatible patch.");
-            else if (seedText != "None")
+            else if (!seedText.Equals("None", StringComparison.OrdinalIgnoreCase))
                 pathHashSeed = ulong.Parse(seedText, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
         }
         if (string.IsNullOrWhiteSpace(version) || !IsSupportedVersion(version))
