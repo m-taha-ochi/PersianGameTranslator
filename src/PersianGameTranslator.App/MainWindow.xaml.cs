@@ -54,8 +54,10 @@ public partial class MainWindow : Window
                 foreach (var pak in result.PakArchives)
                 {
                     var pakVersion = pak.PakVersion?.ToString() ?? "نامشخص";
-                    report.AppendLine($"• {Path.GetFileName(pak.Path)} | {pak.SizeBytes / 1024d / 1024d / 1024d:F2} GB | {pak.IndexStatus} | نسخه: {pakVersion}")
-                        .AppendLine($"  {pak.Message}");
+                    var pakSizeGb = (pak.SizeBytes / 1024d / 1024d / 1024d).ToString("F2");
+                    var pakName = Path.GetFileName(pak.Path);
+                    report.AppendLine("• " + pakName + " | " + pakSizeGb + " GB | " + pak.IndexStatus + " | نسخه: " + pakVersion);
+                    report.AppendLine("  " + pak.Message);
                 }
             }
 
