@@ -279,7 +279,7 @@ public partial class MainWindow : Window
         try
         {
             IsEnabled = false;
-            var backupDirectory = Path.Combine(
+            var backupDirectory = _backupDirectory ?? Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "PersianGameTranslator", "Backups", Path.GetFileName(_lastScan.RootPath));
             var backup = await new BackupService().CreateAsync(_lastScan.RootPath, files, backupDirectory);
