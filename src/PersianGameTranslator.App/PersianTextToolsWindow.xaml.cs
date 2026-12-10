@@ -90,4 +90,29 @@ public partial class PersianTextToolsWindow : Window
             MessageBox.Show(ex.Message, "خطا در ذخیره واژه‌نامه", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
+    private async void ApplyGlossary_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var glossary = await _memory.ReadGlossaryAsync();
+            if (glossary.Count == 0)
+            {
+                StatusText.Text = "واژه‌نامه خالی است؛ ابتدا چند اصطلاح ذخیره کن.";
+                return;
+            }
+
+            var before = PersianTextBox.Text;
+            var after = GlossaryApplier.Apply(before, glossary);
+            PersianTextBox.Text = after;
+            var changed = !string.Equals(before, after, StringComparison.Ordinal);
+            StatusText.Text = changed
+                ? "معادل‌های واژه‌نامه اعمال شدند؛ متن را بررسی و سپس کنترل کیفیت کن."
+                : "اصطلاحی از واژه‌نامه در متن پیدا نشد.";
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message, "خطا در اعمال واژه‌نامه", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
 }
