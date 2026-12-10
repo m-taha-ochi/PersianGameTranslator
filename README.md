@@ -4,7 +4,7 @@ Native-first Persian Localization Toolkit for PC Games
 
 Making PC games feel native in Persian.
 
-PersianGameTranslator is a planned Windows application designed to localize PC games into natural, grammatically correct Persian (Farsi) using deterministic Persian language processing, translation memory, glossaries, and game-specific localization adapters. Optional translation providers may be added later; no cloud API or model server is mandatory for the core application.
+PersianGameTranslator is a Windows application under active development designed to localize PC games into natural, grammatically correct Persian (Farsi) using deterministic Persian language processing, translation memory, glossaries, and game-specific localization adapters. Optional translation providers may be added later; no cloud API or model server is mandatory for the core application.
 
 Our goal is to create a powerful, safe, and user-friendly Persian localization platform that understands both the technical structure of games and the linguistic complexity of Persian.
 
@@ -27,7 +27,7 @@ We aim to build a comprehensive localization solution that:
 
 Feature| Description
 🧠 Persian Language Intelligence| Natural Persian sentence generation and grammatical validation.
-🤖 Offline AI Translation| Local AI-powered translation without mandatory internet access.
+🤖 Translation Providers| Optional translation providers; the core must remain usable without a mandatory model server or API key.
 📚 Game-Specific Glossary| Consistent character names, terminology, and expressions.
 🔄 RTL Support| Persian right-to-left text handling and mixed-language correction.
 🧪 Translation Quality Lab| Detection of incomplete, incorrect, and unnatural translations.
