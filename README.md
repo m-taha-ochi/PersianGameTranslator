@@ -199,7 +199,7 @@ Implemented and exposed in the Windows app:
 - [x] x86/x64 build workflow and self-contained Setup.exe packaging workflow configured.
 
 Still under development:
-- [ ] Semantic source-to-Persian translation. The normalizer improves Persian writing; it does not translate English sentences.
+- [x] OpenAI-compatible semantic translation of exported Unreal LOCRES TSV rows when an API key is configured; output is review-only until binary write-back is validated.
 - [ ] Editing exported Unreal TSV files and compiling valid `.locres` resources.
 - [ ] Safe PAK/IoStore rebuilding and game-specific load-order validation.
 - [ ] Full RTL shaping/font integration and in-game regression testing.
