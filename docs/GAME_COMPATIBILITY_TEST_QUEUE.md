@@ -75,3 +75,39 @@ Do not use “supported” or “verified” until evidence for the exact game b
 - Video Game Insights, The Big Game Engines Report 2025: https://vginsights.com/assets/reports/The_Big_Game_Engines_Report_of_2025.pdf
 - Hacker Simulator Steam page: https://store.steampowered.com/app/1754840/
 - Hacker Simulator SteamDB technology listing (verify against local build): https://steamdb.info/app/1754840/
+
+
+## Expanded popular-game coverage
+
+These additional candidates broaden the test matrix beyond the first 20 titles. They are **not tested**; engine families are provisional research labels and must be confirmed from the exact installed edition.
+
+| Priority | Game | Store / App ID | Engine family (verify locally) | Coverage target | Status |
+|---:|---|---:|---|---|---|
+| 21 | Grand Theft Auto IV: The Complete Edition | 12210 | Rockstar RAGE | Legacy archive formats, subtitles and UI | Candidate |
+| 22 | Grand Theft Auto: The Trilogy – The Definitive Edition | 1547000 | Unreal Engine 4 | Remaster assets, UI and subtitle rendering | Candidate |
+| 23 | The Last of Us Part II Remastered | 2531310 | Naughty Dog proprietary engine | Large narrative localization, UI and fonts | Candidate |
+| 24 | God of War | 1593500 | Proprietary engine | Cinematic subtitles, dialogue and UI | Candidate |
+| 25 | Marvel's Spider-Man Remastered | 1817070 | Insomniac proprietary engine | Open-world text, mission UI and localization | Candidate |
+| 26 | The Witcher 3: Wild Hunt | 292030 | REDengine 3 | Extensive dialogue, quests, glossary and fonts | Candidate |
+| 27 | The Elder Scrolls V: Skyrim Special Edition | 489830 | Creation Engine | Plugin-based text, mods and load-order conflicts | Candidate |
+| 28 | Baldur's Gate 3 | 1086940 | Larian proprietary engine (Divinity 4.0) | Branching dialogue, item text and markup tokens | Candidate |
+| 29 | Dying Light 2 Stay Human | 534380 | C-Engine (Techland) | Dialogue, quest text and UI | Candidate |
+| 30 | Minecraft: Java & Bedrock Edition | Microsoft Store / launcher | Java edition: Java-based; Bedrock: proprietary C++ engine | Resource packs, language files and edition separation | Candidate |
+
+### GTA and The Last of Us test boundaries
+
+- **GTA V and GTA IV:** begin with read-only inventory and localization-file discovery. Do not modify GTA Online, anti-cheat, DRM, launcher, or integrity-sensitive files. Any later prototype must be limited to a separately staged offline copy and a documented rollback path.
+- **GTA Trilogy Definitive Edition:** treat it as a separate Unreal-based remaster target; do not assume its file formats match GTA V or GTA IV.
+- **The Last of Us Part I / Part II Remastered:** these use Naughty Dog technology, not Unreal Engine. Treat each PC release as a separate build target.
+- **Minecraft:** keep Java and Bedrock as separate adapters; their resource and packaging systems are not interchangeable.
+
+### Recommended first test wave
+
+1. **Raft** — Unity survival-game baseline.
+2. **Hogwarts Legacy** — Unreal Engine packaged-content baseline.
+3. **The Last of Us Part I** — proprietary AAA engine and narrative text.
+4. **GTA V** — large open-world title with strict online-safety boundaries.
+5. **Rust** — Unity multiplayer title; read-only only at first.
+6. **The Witcher 3** — large RPG glossary and dialogue test.
+
+The priority is test value and engine diversity, not a claim that these are a measured global popularity ranking.
