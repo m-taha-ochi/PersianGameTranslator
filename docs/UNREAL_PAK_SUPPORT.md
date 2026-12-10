@@ -1,43 +1,43 @@
-# Unreal Engine PAK and IoStore support
+# Unreal Engine PAK, IoStore and localization support
 
-## Current implementation
+## Implemented foundation
 
-The Core project now references [CUE4Parse](https://github.com/FabianFG/CUE4Parse), an Apache-2.0 .NET library for Unreal Engine 4/5 archive and package parsing. The WPF application exposes **استخراج متن PAK** after a game executable has been scanned.
+The Core project uses CUE4Parse to inspect Unreal Engine package containers. From the Windows UI, after selecting and scanning a game executable, the user can choose **استخراج متن PAK** and export supported resources to a folder outside the game directory.
 
-The extraction service:
-- Reads Unreal PAK and IoStore containers through CUE4Parse.
-- Extracts text-oriented files: TXT, JSON, INI, CFG, CSV, TSV, XML, YAML, PO/POT, RPY, STRINGS and HTML.
-- Parses Unreal `.locres` resources with CUE4Parse and exports namespace/key/localized-text rows as UTF-8 TSV files (`.locres.tsv`) for review or translation.
-- Writes extracted resources to a user-selected folder outside the game installation.
-- Applies per-file (20 MiB), total (1 GiB) and file-count (100,000) limits.
-- Rejects traversal paths and never writes to or repacks the original game archives.
-- Reports collisions and unreadable entries instead of silently overwriting files.
+Current read-only behavior:
+- Inspects PAK and IoStore containers discovered by CUE4Parse.
+- Exports readable TXT, JSON, INI, CFG, CSV, TSV, XML, YAML, PO/POT, RPY, STRINGS and HTML resources.
+- Parses supported Unreal `.locres` resources and exports namespace/key/localized-text rows as UTF-8 TSV.
+- Enforces file-count, per-file and total-output limits.
+- Rejects unsafe virtual paths, avoids overwriting collisions, and never modifies original archives.
 
-## Offline translation stage
+## Persian text tools
 
-The app now includes a TSV translation workflow backed by a locally running [Ollama](https://ollama.com/) server. It sends each source string to `http://localhost:11434`, uses a user-selected installed model (for example `qwen2.5:7b`), and writes a new TSV with a `translation_fa` column. No cloud API key is required. Existing translations are preserved, and common placeholders, format specifiers, markup tags, and escaped control sequences are protected and validated before accepting a model response. Install Ollama and pull a model before using the UI action **ترجمه آفلاین TSV**.
+The Core library includes deterministic Persian typography normalization, a local glossary, approved-translation memory, and a localization quality validator for placeholders and markup. These tools do not translate English sentences into Persian by themselves; semantic translation and the review/edit workflow are not yet integrated into the Windows UI.
 
-This produces a reviewable translation table only. It does not yet compile the TSV back into `.locres`, rebuild PAK files, or prove in-game RTL/font rendering. Model quality and speed depend on the locally installed model and available hardware.
+## Not implemented yet
 
-## Important limitations
+- Editing exported TSV rows and compiling translations back into valid `.locres`.
+- Rebuilding PAK/IoStore containers or updating signatures and hashes.
+- Game-specific load-order validation and in-game regression testing.
+- Guaranteed RTL rendering, shaping, or font injection.
+- Compatibility testing against a real Hacker Simulator installation.
 
-- This is an extraction stage, not yet a full PAK localization/repacking pipeline.
-- Encrypted archives require the legitimate AES key supplied by the game/developer. The app does not bypass encryption or bundle game keys.
-- Oodle or other optional compression codecs may require their compatible runtime support.
-- `.locres` is parsed and exported to TSV, but editing translations and rebuilding a valid `.locres` binary are not implemented yet.
-- Repacking, signature/hash validation after repacking, and game-specific load-order testing are not implemented in this stage.
-- Some games use custom Unreal forks, IoStore layouts, or per-title mappings; those need compatibility fixtures and explicit testing.
+Encrypted containers require a legitimate key supplied by the game/developer. The application does not bypass encryption or bundle game keys. Some compression codecs, custom engine forks and per-title package layouts may require additional compatibility work.
 
-## Validation checklist
+## Hacker Simulator target
 
-1. Build both Windows architectures in GitHub Actions.
-2. Run the extractor against an unencrypted sample PAK containing TXT/JSON and `.locres` resources.
-3. Confirm ordinary text exports match source bytes and `.locres.tsv` rows match the parsed namespace/key/value entries.
-4. Confirm the original PAK/UTOC/UCAS files have unchanged hashes.
-5. Test an encrypted archive without a key and verify a clear, non-destructive error.
-6. Test UE4 and UE5 IoStore samples, including games with multiple containers.
-7. Only then enable translation and archive rebuilding for the tested game/version combinations.
+Hacker Simulator is an Unreal Engine target, but the exact engine build and its package layout must be verified against the installed game files. Until a real game fixture is tested, compatibility must be treated as unverified. The current extractor is a non-destructive inspection/export stage, not a complete Persian patcher.
+
+## Validation before write-back
+
+1. Build and test both Windows architectures.
+2. Run against known unencrypted UE4 PAK and IoStore fixtures containing text and `.locres`.
+3. Compare exported localization keys and source strings with the original resources.
+4. Verify original archive hashes remain unchanged.
+5. Test encrypted archives without a key and confirm a safe, clear failure.
+6. Implement and test a format-specific writer/repacker before enabling game-file changes.
 
 ## Dependency
 
-CUE4Parse is distributed under Apache License 2.0. Its package currently targets .NET 10 and supports Unreal Engine 4/5 archive parsing. Review its upstream license and notices before redistributing packaged builds.
+CUE4Parse is distributed under Apache License 2.0. Review its upstream license and include required notices in redistributed builds.
