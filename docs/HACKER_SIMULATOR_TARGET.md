@@ -43,7 +43,7 @@ The Blueprint statement does not identify the Unreal Engine version and does not
 
 ## Current repository capability boundary
 
-The current application has a read-only Unreal PAK/IoStore extraction foundation and LOCRES-to-TSV export. It does not yet have a LOCRES writer, PAK/IoStore repacker, semantic English-to-Persian translation engine, or a validated Hacker Simulator fixture. The generic loose-text writer only applies supported standalone text files; it cannot inject TSV changes into packed Unreal resources.
+The current application has a read-only Unreal PAK/IoStore extraction foundation, LOCRES-to-TSV export, and an OpenAI-compatible semantic translator for exported TSV rows when `PGT_OPENAI_API_KEY` is configured. Translations are written to a separate review TSV. It still does not have a LOCRES writer, PAK/IoStore repacker, or a validated Hacker Simulator fixture. The review TSV is not installable into the game. The generic loose-text writer only applies supported standalone text files; it cannot inject TSV changes into packed Unreal resources.
 
 Do not label this game as translatable/installed until the exact build passes the acceptance checks above.
 
