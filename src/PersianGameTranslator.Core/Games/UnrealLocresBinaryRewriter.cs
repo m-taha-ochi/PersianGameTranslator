@@ -90,12 +90,14 @@ public sealed class UnrealLocresBinaryRewriter
         var document = Parse(original);
         var translations = ReadTsv(await File.ReadAllLinesAsync(translatedTsvPath, Encoding.UTF8, cancellationToken));
         var applied = 0;
+        var matched = 0;
         foreach (var ns in document.Namespaces)
         {
             foreach (var entry in ns.Entries)
             {
                 if (translations.TryGetValue((ns.Name.Value, entry.Key.Value), out var translated))
                 {
+                    matched++;
                     if (string.IsNullOrWhiteSpace(translated))
                         throw new InvalidDataException("Empty translation encountered; binary output was not written.");
                     if (!entry.Localized.Value.Equals(translated, StringComparison.Ordinal))
@@ -107,8 +109,10 @@ public sealed class UnrealLocresBinaryRewriter
             }
         }
 
+        if (matched != translations.Count)
+            throw new InvalidDataException($"{translations.Count - matched} TSV row(s) did not match the original LOCRES keys; no binary output was written.");
         if (applied == 0)
-            throw new InvalidDataException("No LOCRES entries matched the translated TSV; no binary output was written.");
+            throw new InvalidDataException("No LOCRES entries changed; no binary output was written.");
 
         var output = Serialize(document);
         // Read-after-write verification: same version, namespaces, keys and source hashes.
