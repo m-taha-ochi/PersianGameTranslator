@@ -4,7 +4,7 @@
         Title="PersianGameTranslator" Width="1500" Height="940"
         MinWidth="1120" MinHeight="760" WindowStartupLocation="CenterScreen"
         Background="#FF080D1C" Foreground="#FFF4F3FF"
-        FlowDirection="RightToLeft" FontFamily="Vazirmatn, Segoe UI"
+        FlowDirection="RightToLeft" FontFamily="./Assets/#Vazirmatn"
         Loaded="MainWindow_Loaded">
     <Window.Resources>
         <SolidColorBrush x:Key="Panel" Color="#FF141D37"/>
