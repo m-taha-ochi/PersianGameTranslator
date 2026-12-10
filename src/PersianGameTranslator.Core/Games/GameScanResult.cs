@@ -8,7 +8,11 @@ public enum GameEngine
     Godot,
     GameMaker,
     RpgMaker,
-    RenPy
+    RenPy,
+    CryEngine,
+    CocosCreator,
+    Defold,
+    Construct3
 }
 
 public enum DetectionConfidence { Low, Medium, High }
