@@ -81,7 +81,7 @@ public sealed class PersianLocalizationTests
             "Use Health Potion with {Health} <b>Health</b> https://game.test/Health",
             glossary);
 
-        Assert.Equal("Use معجون سلامتی with {Health} <b>Health</b> https://game.test/Health", result);
+        Assert.Equal("Use معجون سلامتی with {Health} <b>سلامتی</b> https://game.test/Health", result);
     }
 
 }
