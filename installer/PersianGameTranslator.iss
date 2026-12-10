@@ -14,22 +14,24 @@ AppId={{D9B6F3C1-3E52-4C8A-AF41-7C21C0F2A5D7}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-DefaultDirName={localappdata}\Programs\{#MyAppName}
+DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
-PrivilegesRequired=lowest
+PrivilegesRequired=admin
 OutputDir=..\installer-output
 OutputBaseFilename=PersianGameTranslator-Setup-{#AppArch}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile=..\src\PersianGameTranslator.App\Assets\PersianGameTranslator.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 #if AppArch == "win-x64"
-ArchitecturesAllowed=x64
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
 #else
-ArchitecturesAllowed=x86 x64
+ArchitecturesAllowed=x86 x64compatible
+; The x86 build must stay in the 32-bit Program Files location even on 64-bit Windows.
 #endif
-ArchitecturesInstallIn64BitMode=x64
 SetupLogging=yes
 CloseApplications=force
 RestartApplications=no

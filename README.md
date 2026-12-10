@@ -4,7 +4,7 @@ Native-first Persian Localization Toolkit for PC Games
 
 Making PC games feel native in Persian.
 
-PersianGameTranslator is a Windows application under active development designed to localize PC games into natural, grammatically correct Persian (Farsi) using deterministic Persian language processing, translation memory, glossaries, and game-specific localization adapters. Optional translation providers may be added later; no cloud API or model server is mandatory for the core application.
+PersianGameTranslator is a Windows application under active development designed to localize PC games into natural, grammatically correct Persian (Farsi) using deterministic Persian language processing, translation memory, glossaries, and game-specific localization adapters. An optional OpenAI-compatible semantic translation provider is available for exported Unreal LOCRES tables; no cloud API is mandatory for the core application.
 
 Our goal is to create a powerful, safe, and user-friendly Persian localization platform that understands both the technical structure of games and the linguistic complexity of Persian.
 
@@ -191,7 +191,7 @@ Current Stage: Windows application core and safe localization tooling
 
 Implemented and exposed in the Windows app:
 - [x] Read-only game scan and engine detection profiles.
-- [x] Unreal PAK/IoStore text extraction and supported `.locres` TSV export foundation.
+- [x] Unreal PAK/IoStore read-only text extraction, original LOCRES sidecar preservation, and TSV export.
 - [x] Persian typography normalization in the UI, including protected placeholders and URLs.
 - [x] Localization QA for placeholders and markup before saving approved translations.
 - [x] Local glossary and approved translation memory.
@@ -199,9 +199,11 @@ Implemented and exposed in the Windows app:
 - [x] x86/x64 build workflow and self-contained Setup.exe packaging workflow configured.
 
 Still under development:
-- [ ] Semantic source-to-Persian translation. The normalizer improves Persian writing; it does not translate English sentences.
-- [ ] Editing exported Unreal TSV files and compiling valid `.locres` resources.
-- [ ] Safe PAK/IoStore rebuilding and game-specific load-order validation.
+- [x] OpenAI-compatible semantic translation of exported Unreal LOCRES TSV rows when an API key is configured.
+- [x] LOCRES v0-v3 binary write-back with hash preservation and read-after-write verification.
+- [x] repak-based separate patch PAK creation with source version/mount-point checks and archive listing verification.
+- [x] retoc raw-chunk IoStore full-container rebuild helper with manifest/path checks and output verification.
+- [ ] Real-game fixture validation, in-game load-order checks, and safe deployment/rollback for each supported game.
 - [ ] Full RTL shaping/font integration and in-game regression testing.
 - [ ] Compatibility verification against a real Hacker Simulator installation.
 
