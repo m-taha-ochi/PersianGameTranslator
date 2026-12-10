@@ -39,6 +39,18 @@ public sealed class GameScanner
         var engine = DetectEngine(root, exe, allFiles, out var evidence);
         var candidates = new List<TextFileCandidate>();
         var warnings = new List<string>();
+        var pakFiles = allFiles.Where(f => Path.GetExtension(f).Equals(".pak", StringComparison.OrdinalIgnoreCase)).Take(100).ToArray();
+        var pakInspector = new PakArchiveInspector();
+        var pakReports = new List<PakArchiveInfo>();
+        foreach (var pak in pakFiles)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            try { pakReports.Add(await pakInspector.InspectAsync(pak, cancellationToken)); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                pakReports.Add(new PakArchiveInfo(pak, new FileInfo(pak).Length, PakIndexStatus.Invalid, null, null, "خواندن فایل ممکن نشد: " + ex.Message));
+            }
+        }
 
         foreach (var file in allFiles)
         {
@@ -81,7 +93,7 @@ public sealed class GameScanner
         return new GameScanResult(
             root, exe, engine, GetConfidence(engine, evidence.Count), evidence,
             candidates.OrderByDescending(c => c.LooksLikeLocalization).ThenBy(c => c.RelativePath).ToArray(),
-            allFiles.Length, warnings, DateTimeOffset.UtcNow);
+            allFiles.Length, warnings, DateTimeOffset.UtcNow, pakReports);
     }
 
     private static string FindInstallRoot(string executableDirectory)
