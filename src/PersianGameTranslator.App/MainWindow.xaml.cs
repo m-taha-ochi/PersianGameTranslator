@@ -143,29 +143,89 @@ public partial class MainWindow : Window
 
     private async void ApplyChanges_Click(object sender, RoutedEventArgs e)
     {
-        if (_lastScan is null || string.IsNullOrWhiteSpace(_workspaceDirectory))
+        if (_lastScan is null || string.IsNullOrWhiteSpace(_workspaceDirectory) ||
+            !Directory.Exists(_workspaceDirectory))
         {
-            MessageBox.Show("ابتدا مراحل انتخاب بازی و استخراج را کامل کنید.", "نصب ترجمه",
+            MessageBox.Show("ابتدا بازی را انتخاب و فایل‌های متنی را استخراج کنید.", "نصب ترجمه",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
-        InstallStatusText.Text = "در حال بررسی امکان نصب امن…";
-        InstallProgress.Value = 0;
-        InstallPercentText.Text = "۰٪";
-
-        // Never modify a game until a format-specific writer has passed validation.
-        // This build intentionally refuses to claim installation where no safe writer exists.
-        var supportedWriter = false;
-        if (!supportedWriter)
+        var changed = new List<(string RelativePath, string OriginalPath)>();
+        foreach (var candidate in _lastScan.TextCandidates)
         {
-            InstallStatusText.Text = "برای قالب‌های استخراج‌شده، نویسنده و بازسازِ اعتبارسنجی‌شده هنوز در دسترس نیست؛ فایل‌های بازی دست‌نخورده باقی ماندند.";
-            MessageBox.Show("نصب متوقف شد تا از آسیب به فایل‌های اصلی جلوگیری شود. این نسخه هنوز برای قالب‌های پیدا‌شده، مسیر نوشتن و بازسازیِ اعتبارسنجی‌شده ندارد؛ بنابراین هیچ فایلی تغییر نکرد.", 
-                "نصب امن در دسترس نیست", MessageBoxButton.OK, MessageBoxImage.Warning);
+            var relative = candidate.RelativePath;
+            var originalPath = Path.GetFullPath(Path.Combine(_lastScan.RootPath, relative));
+            var editedPath = Path.GetFullPath(Path.Combine(_workspaceDirectory, relative));
+            var workspacePrefix = Path.TrimEndingDirectorySeparator(Path.GetFullPath(_workspaceDirectory)) + Path.DirectorySeparatorChar;
+            if (!editedPath.StartsWith(workspacePrefix, StringComparison.OrdinalIgnoreCase) ||
+                !File.Exists(originalPath) || !File.Exists(editedPath))
+                continue;
+
+            var originalHash = await ComputeSha256Async(originalPath);
+            var editedHash = await ComputeSha256Async(editedPath);
+            if (!originalHash.Equals(editedHash, StringComparison.OrdinalIgnoreCase))
+                changed.Add((relative, originalPath));
+        }
+
+        if (changed.Count == 0)
+        {
+            InstallStatusText.Text = "هیچ فایل متنیِ ویرایش‌شده‌ای برای نصب پیدا نشد.";
+            MessageBox.Show("ابتدا فایل‌های متنی را در پوشه فضای کاری برنامه ویرایش و ذخیره کنید. فایل‌های Unreal PAK/IoStore در این نسخه فقط استخراج خواندنی دارند و قابل نصب مجدد نیستند.",
+                "فایلی برای نصب وجود ندارد", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
-        await Task.CompletedTask;
+        var confirm = MessageBox.Show(
+            $"{changed.Count:N0} فایل متنی مستقل تغییر کرده است. قبل از نصب، از همین فایل‌ها بکاپ SHA-256 ساخته و بررسی می‌شود. ادامه می‌دهید؟",
+            "تأیید نصب امن", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (confirm != MessageBoxResult.Yes) return;
+
+        try
+        {
+            IsEnabled = false;
+            InstallButton.IsEnabled = false;
+            InstallProgress.Value = 5;
+            InstallPercentText.Text = "۵٪";
+            InstallStatusText.Text = "در حال ساخت و اعتبارسنجی پشتیبان…";
+
+            var backupDirectory = _backupDirectory ?? Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "PersianGameTranslator", "Backups", Path.GetFileName(_lastScan.RootPath));
+            var backup = await new BackupService().CreateAsync(
+                _lastScan.RootPath, changed.Select(x => x.OriginalPath), backupDirectory);
+
+            InstallProgress.Value = 45;
+            InstallPercentText.Text = "۴۵٪";
+            InstallStatusText.Text = "پشتیبان تأیید شد؛ در حال نصب اتمیک فایل‌های متنی…";
+
+            var written = await new LooseTextWriter().ApplyAsync(
+                _lastScan.RootPath, _workspaceDirectory, changed.Select(x => x.RelativePath));
+
+            InstallProgress.Value = 100;
+            InstallPercentText.Text = "۱۰۰٪";
+            InstallStatusText.Text = $"نصب {written:N0} فایل متنی مستقل انجام شد. پشتیبان: {backup.ArchivePath}";
+            MessageBox.Show(
+                $"نصب فایل‌های ویرایش‌شده انجام شد.\n\nتعداد فایل: {written:N0}\nپشتیبان قابل بازیابی:\n{backup.ArchivePath}\n\nفایل‌های داخل PAK/IoStore در این نسخه تغییر نکردند.",
+                "نصب فایل‌های متنی", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            InstallStatusText.Text = "نصب کامل نشد؛ عملیات متوقف شد.";
+            MessageBox.Show("نصب انجام نشد. پشتیبان پیش از نوشتن ساخته شده است.\n\n" + ex.Message,
+                "خطای نصب امن", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            IsEnabled = true;
+            InstallButton.IsEnabled = true;
+        }
+    }
+
+    private static async Task<string> ComputeSha256Async(string path)
+    {
+        await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        return Convert.ToHexString(await SHA256.HashDataAsync(stream));
     }
 
     private void PersianTools_Click(object sender, RoutedEventArgs e)
