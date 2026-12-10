@@ -68,4 +68,20 @@ public sealed class PersianLocalizationTests
             if (Directory.Exists(root)) Directory.Delete(root, true);
         }
     }
+    [Fact]
+    public void GlossaryApplier_ReplacesLongestTermsAndPreservesTokensMarkupAndUrls()
+    {
+        var glossary = new[]
+        {
+            new GlossaryEntry("Health", "سلامتی", ""),
+            new GlossaryEntry("Health Potion", "معجون سلامتی", "")
+        };
+
+        var result = GlossaryApplier.Apply(
+            "Use Health Potion with {Health} <b>Health</b> https://game.test/Health",
+            glossary);
+
+        Assert.Equal("Use معجون سلامتی with {Health} <b>Health</b> https://game.test/Health", result);
+    }
+
 }
