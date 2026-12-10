@@ -23,6 +23,15 @@ public sealed class UnrealIoStoreRebuilder
         var staged = Directory.GetFiles(patchFilesDirectory, "*", SearchOption.AllDirectories);
         if (staged.Length == 0) throw new InvalidOperationException("There are no staged files to insert.");
 
+        var sourceListing = await RunAsync(retocExecutable,
+            new[] { "list", "--all", "--path", Path.GetFullPath(sourceUtoc) }, cancellationToken, useGameKey: true);
+        var sourcePaths = sourceListing.Split(new[] { '\\r', '\\n' }, StringSplitOptions.RemoveEmptyEntries);
+        var stagedPaths = staged.Select(file =>
+            NormalizeVirtualPath(Path.GetRelativePath(patchFilesDirectory, file))).ToArray();
+        if (!stagedPaths.All(path => sourcePaths.Any(line =>
+                NormalizeVirtualPath(line).Equals(path, StringComparison.OrdinalIgnoreCase))))
+            throw new InvalidDataException("The selected IoStore container does not contain every staged localization path.");
+
         var output = Path.GetFullPath(outputUtoc);
         if (!output.EndsWith(".utoc", StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("Output must use the .utoc extension.", nameof(outputUtoc));
