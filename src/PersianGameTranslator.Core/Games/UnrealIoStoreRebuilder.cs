@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using System.Text.Json;
+using System.Text.Json;\nusing System.Security.Cryptography;
 
 namespace PersianGameTranslator.Core.Games;
 
@@ -93,6 +93,59 @@ public sealed class UnrealIoStoreRebuilder
                 new FileInfo(output).Length < 64 || new FileInfo(outputUcas).Length == 0)
                 throw new InvalidDataException("retoc did not produce both non-empty IoStore output files.");
             await RunAsync(retocExecutable, new[] { "verify", output }, cancellationToken);
+
+            // Round-trip the rebuilt container and compare every replaced chunk byte-for-byte.
+            // A successful CLI exit alone is not sufficient evidence that the payload survived packing.
+            var verificationRoot = Path.Combine(Path.GetTempPath(), "PGT-IoStore-verify-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                await RunAsync(retocExecutable,
+                    new[] { "unpack-raw", output, verificationRoot }, cancellationToken, useGameKey: true);
+                var verifyManifestPath = Path.Combine(verificationRoot, "manifest.json");
+                var verifyChunksRoot = Path.Combine(verificationRoot, "chunks");
+                if (!File.Exists(verifyManifestPath) || !Directory.Exists(verifyChunksRoot))
+                    throw new InvalidDataException("Rebuilt IoStore could not be unpacked for round-trip verification.");
+                using var verifyManifest = JsonDocument.Parse(
+                    await File.ReadAllTextAsync(verifyManifestPath, cancellationToken));
+                if (!verifyManifest.RootElement.TryGetProperty("chunk_paths", out var verifyPaths) ||
+                    verifyPaths.ValueKind != JsonValueKind.Object)
+                    throw new InvalidDataException("Rebuilt IoStore verification manifest is invalid.");
+
+                var verifiedPaths = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var item in verifyPaths.EnumerateObject())
+                {
+                    var id = item.Name;
+                    if (id.Length != 24 || !id.All(Uri.IsHexDigit))
+                        throw new NotSupportedException("Rebuilt IoStore contains an unvalidated chunk ID format.");
+                    verifiedPaths[id] = NormalizeVirtualPath(item.Value.GetString() ?? string.Empty);
+                }
+
+                foreach (var file in staged)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    var relative = NormalizeVirtualPath(Path.GetRelativePath(patchFilesDirectory, file));
+                    var canonicalPath = canonicalPaths[relative];
+                    var ids = verifiedPaths.Where(x =>
+                        x.Value.Equals(canonicalPath, StringComparison.OrdinalIgnoreCase)).Select(x => x.Key).ToArray();
+                    if (ids.Length != 1)
+                        throw new InvalidDataException("Rebuilt IoStore lost or duplicated staged path: " + relative);
+                    var rebuiltChunk = Path.Combine(verifyChunksRoot, ids[0]);
+                    if (!File.Exists(rebuiltChunk))
+                        throw new InvalidDataException("Rebuilt IoStore is missing staged chunk: " + relative);
+                    var expectedHash = await SHA256.HashDataAsync(
+                        File.OpenRead(file), cancellationToken);
+                    await using var rebuiltStream = new FileStream(
+                        rebuiltChunk, FileMode.Open, FileAccess.Read, FileShare.Read, 1024 * 1024, true);
+                    var actualHash = await SHA256.HashDataAsync(rebuiltStream, cancellationToken);
+                    if (!System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(expectedHash, actualHash))
+                        throw new InvalidDataException("Rebuilt IoStore chunk failed SHA-256 round-trip verification: " + relative);
+                }
+            }
+            finally
+            {
+                if (Directory.Exists(verificationRoot)) Directory.Delete(verificationRoot, true);
+            }
+
             return new(output, outputUcas, replaced);
         }
         catch
