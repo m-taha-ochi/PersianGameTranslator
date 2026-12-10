@@ -25,11 +25,12 @@ public sealed class UnrealIoStoreRebuilder
 
         var sourceListing = await RunAsync(retocExecutable,
             new[] { "list", "--all", "--path", Path.GetFullPath(sourceUtoc) }, cancellationToken, useGameKey: true);
-        var sourcePaths = sourceListing.Split(new[] { '\\r', '\\n' }, StringSplitOptions.RemoveEmptyEntries);
+        var sourcePaths = sourceListing.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(ExtractListedPath).Where(path => path.Length > 0).ToArray();
         var stagedPaths = staged.Select(file =>
             NormalizeVirtualPath(Path.GetRelativePath(patchFilesDirectory, file))).ToArray();
-        if (!stagedPaths.All(path => sourcePaths.Any(line =>
-                NormalizeVirtualPath(line).Equals(path, StringComparison.OrdinalIgnoreCase))))
+        if (!stagedPaths.All(path => sourcePaths.Any(item =>
+                item.Equals(path, StringComparison.OrdinalIgnoreCase))))
             throw new InvalidDataException("The selected IoStore container does not contain every staged localization path.");
 
         var output = Path.GetFullPath(outputUtoc);
@@ -94,6 +95,18 @@ public sealed class UnrealIoStoreRebuilder
         {
             if (Directory.Exists(temp)) Directory.Delete(temp, true);
         }
+    }
+
+    private static string ExtractListedPath(string line)
+    {
+        var match = System.Text.RegularExpressions.Regex.Match(line, "[0-9A-Fa-f]{24}");
+        if (!match.Success) return string.Empty;
+        var afterId = line[(match.Index + match.Length)..].TrimStart();
+        var typeEnd = afterId.IndexOf(' ');
+        if (typeEnd < 0) return string.Empty;
+        var path = afterId[(typeEnd + 1)..].Trim();
+        if (path.Length == 0 || path == "-") return string.Empty;
+        return NormalizeVirtualPath(path);
     }
 
     private static string NormalizeVirtualPath(string path)
