@@ -1,0 +1,50 @@
+#define MyAppName "PersianGameTranslator"
+#define MyAppVersion "1.0.0-preview"
+#define MyAppPublisher "PersianGameTranslator"
+#define MyAppExeName "PersianGameTranslator.exe"
+#ifndef AppArch
+  #error AppArch must be provided (win-x86 or win-x64)
+#endif
+#ifndef PublishDir
+  #define PublishDir "publish"
+#endif
+
+[Setup]
+AppId={{D9B6F3C1-3E52-4C8A-AF41-7C21C0F2A5D7}
+AppName={#MyAppName}
+AppVersion={#MyAppVersion}
+AppPublisher={#MyAppPublisher}
+DefaultDirName={localappdata}\Programs\{#MyAppName}
+DefaultGroupName={#MyAppName}
+DisableProgramGroupPage=yes
+PrivilegesRequired=lowest
+OutputDir=installer-output
+OutputBaseFilename=PersianGameTranslator-Setup-{#AppArch}
+Compression=lzma2
+SolidCompression=yes
+WizardStyle=modern
+UninstallDisplayIcon={app}\{#MyAppExeName}
+ArchitecturesAllowed=x86 x64
+ArchitecturesInstallIn64BitMode=x64
+SetupLogging=yes
+CloseApplications=force
+RestartApplications=no
+VersionInfoVersion=1.0.0.0
+VersionInfoProductName={#MyAppName}
+VersionInfoCompany={#MyAppPublisher}
+
+[Languages]
+Name: "english"; MessagesFile: "compiler:Default.isl"
+
+[Tasks]
+Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional shortcuts:"; Flags: unchecked
+
+[Files]
+Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[Icons]
+Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
+
+[Run]
+Filename: "{app}\{#MyAppExeName}"; Description: "Launch {#MyAppName}"; Flags: postinstall nowait skipifsilent
