@@ -132,8 +132,9 @@ public sealed class UnrealIoStoreRebuilder
                     var rebuiltChunk = Path.Combine(verifyChunksRoot, ids[0]);
                     if (!File.Exists(rebuiltChunk))
                         throw new InvalidDataException("Rebuilt IoStore is missing staged chunk: " + relative);
-                    var expectedHash = await SHA256.HashDataAsync(
-                        File.OpenRead(file), cancellationToken);
+                    await using var expectedStream = new FileStream(
+                        file, FileMode.Open, FileAccess.Read, FileShare.Read, 1024 * 1024, true);
+                    var expectedHash = await SHA256.HashDataAsync(expectedStream, cancellationToken);
                     await using var rebuiltStream = new FileStream(
                         rebuiltChunk, FileMode.Open, FileAccess.Read, FileShare.Read, 1024 * 1024, true);
                     var actualHash = await SHA256.HashDataAsync(rebuiltStream, cancellationToken);
