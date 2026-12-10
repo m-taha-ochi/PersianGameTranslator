@@ -156,8 +156,8 @@ public sealed class UnrealPakTextExtractor
                 }
 
                 if (originalTarget is not null)
-                    await File.WriteAllBytesAsync(originalTarget, bytes, cancellationToken);
-                await File.WriteAllBytesAsync(target, outputBytes, cancellationToken);
+                    File.WriteAllBytes(originalTarget, bytes);
+                File.WriteAllBytes(target, outputBytes);
                 extracted++;
                 totalBytes += requiredBytes;
             }
