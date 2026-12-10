@@ -1,3 +1,4 @@
+using Xunit;
 using PersianGameTranslator.Core.Games;
 
 namespace PersianGameTranslator.Core.Tests;
