@@ -550,7 +550,6 @@ public partial class MainWindow : Window
                 Process.Start(explorer);
             }
             catch { }
-            catch { }
             ShowPanel("Install");
             return;
         }
