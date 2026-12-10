@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using System.Text;
+using System.Globalization;
 
 namespace PersianGameTranslator.Core.Games;
 
@@ -29,9 +29,21 @@ public sealed class UnrealPakModBuilder
         if (!stagedPaths.Any(path => sourcePaths.Any(item => item.EndsWith(path, StringComparison.OrdinalIgnoreCase))))
             throw new InvalidDataException("The selected source PAK does not contain any staged virtual path; choose the archive that owns the localization resource.");
 
+        if (File.Exists(Path.ChangeExtension(sourcePak, ".sig")))
+            throw new NotSupportedException("The source PAK has a detached signature file; this builder does not generate signed PAK signatures.");
         var info = await RunAsync(repakExecutable, new[] { "info", Path.GetFullPath(sourcePak) }, cancellationToken, useGameKey: true);
         var version = ReadValue(info, "version");
         var mountPoint = ReadValue(info, "mount point");
+        var pathHashSeed = 0UL;
+        if (version is "V10" or "V11")
+        {
+            var seedText = ReadValue(info, "path hash seed");
+            var match = System.Text.RegularExpressions.Regex.Match(seedText, "[0-9A-Fa-f]{1,16}");
+            if (match.Success && !ulong.TryParse(match.Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out pathHashSeed))
+                throw new InvalidDataException("Could not parse source PAK path hash seed.");
+            if (!match.Success && !seedText.Contains("None", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("Source PAK path hash seed is missing; refusing to build a potentially incompatible patch.");
+        }
         if (string.IsNullOrWhiteSpace(version) || !IsSupportedVersion(version))
             throw new NotSupportedException("repak returned an unknown PAK version: " + version);
         if (!IsSafeMountPoint(mountPoint))
@@ -42,7 +54,7 @@ public sealed class UnrealPakModBuilder
         if (File.Exists(fullOutput)) throw new IOException("Output patch PAK already exists; choose a new output name.");
         try
         {
-            await RunAsync(repakExecutable, new[] { "pack", patchRoot, "-m", mountPoint, "--version", version, fullOutput }, cancellationToken);
+            await RunAsync(repakExecutable, new[] { "pack", patchRoot, "-m", mountPoint, "--version", version, "-s", pathHashSeed.ToString(CultureInfo.InvariantCulture), fullOutput }, cancellationToken);
             if (!File.Exists(fullOutput) || new FileInfo(fullOutput).Length < 64)
                 throw new InvalidDataException("repak did not produce a valid-sized PAK output.");
             var verifyInfo = await RunAsync(repakExecutable, new[] { "info", fullOutput }, cancellationToken);
