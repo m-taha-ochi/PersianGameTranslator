@@ -21,6 +21,14 @@ public sealed class UnrealPakModBuilder
         if (!Path.GetFileName(outputPak).EndsWith("_P.pak", StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("Patch PAK filename must end with _P.pak.", nameof(outputPak));
 
+        var sourceListing = await RunAsync(repakExecutable,
+            new[] { "list", "-s", "", Path.GetFullPath(sourcePak) }, cancellationToken);
+        var sourcePaths = sourceListing.Split(new[] { '\\r', '\\n' }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(s => s.Trim().Replace('\\\\', '/')).ToArray();
+        var stagedPaths = files.Select(f => Path.GetRelativePath(patchRoot, f).Replace('\\\\', '/')).ToArray();
+        if (!stagedPaths.Any(path => sourcePaths.Any(item => item.EndsWith(path, StringComparison.OrdinalIgnoreCase))))
+            throw new InvalidDataException("The selected source PAK does not contain any staged virtual path; choose the archive that owns the localization resource.");
+
         var info = await RunAsync(repakExecutable, new[] { "info", Path.GetFullPath(sourcePak) }, cancellationToken);
         var version = ReadValue(info, "version");
         var mountPoint = ReadValue(info, "mount point");
